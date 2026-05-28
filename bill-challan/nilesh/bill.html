@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nilesh Enterprise – Tax Invoice</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400..700;1,400..700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* ── Base waffle styles ── */
+        .ritz .waffle a {
+            color: inherit;
+        }
+
+        .ritz .waffle .s62 {
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 9pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s42 {
+            border-right: none;
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s22 {
+            border-bottom: 1px SOLID #000000;
+            background-color: #ffffff;
+            text-align: left;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s55 {
+            background-color: #ffffff;
+            text-align: left;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 10pt;
+            vertical-align: top;
+            white-space: normal;
+            overflow: hidden;
+            word-wrap: break-word;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s3 {
+            background-color: #ffffff;
+            text-align: center;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 9pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s2 {
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Merriweather', serif !important;
+            font-size: 10pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s12 {
+            border-bottom: 1px SOLID #000000;
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 12pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s64 {
+            border-bottom: 2px SOLID #000000;
+            border-right: 2px SOLID #000000;
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s10 {
+            border-bottom: 1px SOLID #000000;
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s18 {
+            background-color: #ffffff;
+            text-align: right;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s20 {
+            border-right: 1px SOLID #000000;
+            background-color: #ffffff;
+            text-align: left;
+            font-style: italic;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s57 {
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            font-style: italic;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s36 {
+            border-left: none;
+            border-bottom: 1px SOLID transparent;
+            background-color: #efefef;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 12px;
+        }
+
+        .ritz .waffle .s49 {
+            border-bottom: 1px SOLID transparent;
+            border-right: 1px SOLID transparent;
+            background-color: #efefef;
+            text-align: right;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 12pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s61 {
+            border-right: 2px SOLID #000000;
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 9pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s19 {
+            background-color: #ffffff;
+            text-align: right;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: bottom;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s52 {
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            text-decoration: underline;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 9pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s46 {
+            border-bottom: 1px SOLID transparent;
+            background-color: #ffffff;
+            text-align: right;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s15 {
+            background-color: #ffffff;
+            text-align: left;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s50 {
+            border-bottom: 1px SOLID #000000;
+            background-color: #ffffff;
+            text-align: right;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s58 {
+            background-color: #ffffff;
+            text-align: left;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: top;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s7 {
+            background-color: #ffffff;
+            text-align: center;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s27 {
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: bottom;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s8 {
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s41 {
+            border-bottom: 1px SOLID #000000;
+            background-color: #ffffff;
+            text-align: right;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s21 {
+            background-color: #ffffff;
+            text-align: left;
+            font-style: italic;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s32 {
+            border-bottom: 1px SOLID transparent;
+            border-right: 1px SOLID transparent;
+            background-color: #efefef;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s25 {
+            border-left: none;
+            background-color: #ffffff;
+            text-align: left;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s23 {
+            border-bottom: 1px SOLID #000000;
+            border-right: 1px SOLID #000000;
+            background-color: #ffffff;
+            text-align: right;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s31 {
+            border-bottom: 1px SOLID transparent;
+            border-right: 2px SOLID #000000;
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s45 {
+            border-bottom: 1px SOLID transparent;
+            border-right: 1px SOLID transparent;
+            background-color: #efefef;
+            text-align: center;
+            font-weight: bold;
+            font-style: italic;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s1 {
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s33 {
+            border-bottom: 1px SOLID transparent;
+            border-right: 1px SOLID transparent;
+            background-color: #efefef;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s60 {
+            background-color: #ffffff;
+            text-align: left;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s59 {
+            background-color: #ffffff;
+            text-align: left;
+            font-weight: bold;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s63 {
+            border-bottom: 2px SOLID #000000;
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s9 {
+            background-color: #ffffff;
+            text-align: center;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s17 {
+            border-right: 1px SOLID #000000;
+            background-color: #ffffff;
+            text-align: left;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: normal;
+            overflow: hidden;
+            word-wrap: break-word;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s37 {
+            border-bottom: 1px SOLID transparent;
+            border-right: 2px SOLID #000000;
+            background-color: #efefef;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s43 {
+            border-left: none;
+            background-color: #ffffff;
+            text-align: right;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s35 {
+            border-left: none;
+            border-right: none;
+            border-bottom: 1px SOLID transparent;
+            background-color: #efefef;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 12px;
+        }
+
+        .ritz .waffle .s6 {
+            background-color: #ffffff;
+            text-align: center;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: bottom;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s38 {
+            border-bottom: 1px SOLID transparent;
+            background-color: #ffffff;
+            text-align: center;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s13 {
+            border-bottom: 1px SOLID #000000;
+            border-right: 1px SOLID #000000;
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 12pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s56 {
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: top;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s47 {
+            border-bottom: 1px SOLID transparent;
+            background-color: #ffffff;
+            text-align: left;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s30 {
+            border-bottom: 1px SOLID transparent;
+            background-color: #ffffff;
+            text-align: left;
+            font-style: italic;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s26 {
+            border-left: none;
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: bottom;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s0 {
+            border-right: 2px SOLID #000000;
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s0r {
+            border-right: 2px SOLID #000000;
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+            width: 6px;
+            min-width: 6px;
+            max-width: 6px;
+        }
+
+        .ritz .waffle .s24 {
+            border-right: none;
+            background-color: #ffffff;
+            text-align: left;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s40 {
+            border-bottom: 1px SOLID transparent;
+            border-right: 1px SOLID transparent;
+            background-color: #efefef;
+            text-align: right;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s28 {
+            background-color: #ffffff;
+            text-align: left;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: normal;
+            overflow: hidden;
+            word-wrap: break-word;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s4 {
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 24pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s34 {
+            border-right: none;
+            border-bottom: 1px SOLID transparent;
+            background-color: #efefef;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 12px;
+        }
+
+        .ritz .waffle .s51 {
+            border-bottom: 1px SOLID #000000;
+            background-color: #ffffff;
+            text-align: left;
+            font-style: italic;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s16 {
+            border-right: 1px SOLID #000000;
+            background-color: #ffffff;
+            text-align: left;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s39 {
+            border-right: 1px SOLID transparent;
+            background-color: #ffffff;
+            text-align: center;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s44 {
+            border-left: none;
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s54 {
+            background-color: #ffffff;
+            text-align: left;
+            font-weight: bold;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: bottom;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s11 {
+            border-bottom: 1px SOLID #000000;
+            border-right: 2px SOLID #000000;
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s48 {
+            border-right: 1px SOLID transparent;
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s5 {
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Merriweather', serif !important;
+            font-size: 26pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s14 {
+            background-color: #ffffff;
+            text-align: right;
+            font-weight: bold;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s53 {
+            background-color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            color: #434343;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 9pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        .ritz .waffle .s29 {
+            border-bottom: 1px SOLID transparent;
+            background-color: #ffffff;
+            text-align: left;
+            color: #000000;
+            font-family: 'Arimo', Arial, sans-serif;
+            font-size: 11pt;
+            vertical-align: middle;
+            white-space: nowrap;
+            direction: ltr;
+            padding: 0px 3px;
+        }
+
+        /* ── Top border on table ── */
+        .ritz .waffle {
+            border-top: 2px solid #000000;
+        }
+
+        /* ── Left spacer column – keep a narrow margin like the reference bill ── */
+        /* NOTE: padding intentionally has NO !important so that inline styles
+           on content cells that happen to be first-child can still override it. */
+        .ritz .waffle tr>td:first-child {
+            width: 6px !important;
+            min-width: 6px !important;
+            max-width: 6px !important;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        /* ── softmerge ── */
+        .ritz .softmerge {
+            overflow: hidden;
+        }
+
+        .ritz .softmerge .softmerge-inner {
+            overflow: hidden;
+        }
+
+        /* ── PAGE LAYOUT ── */
+        :root {
+            --bill-width: 794px; /* 210mm at 96dpi ~ A4 portrait width */
+        }
+
+        body {
+            margin: 0;
+            padding: 20px 0;
+            background: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bill-page-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* The bill container is always exactly A4 portrait width.
+           On screens narrower than that we scale it down proportionally
+           so the full bill is visible without horizontal scroll. */
+        .ritz.grid-container {
+            background: #ffffff;
+            width: var(--bill-width);
+            min-width: var(--bill-width);
+            max-width: var(--bill-width);
+            padding: 6mm 8mm;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.15);
+            box-sizing: border-box;
+            transform-origin: top center;
+        }
+
+        /* Desktop: slight scale-down so it fits nicely in the browser chrome */
+        @media screen and (min-width: 860px) {
+            .ritz.grid-container {
+                transform: scale(0.92);
+                margin-bottom: calc((0.92 - 1) * var(--bill-width) * 1.25);
+            }
+        }
+
+        /* Tablet / small desktop */
+        @media screen and (max-width: 859px) and (min-width: 540px) {
+            .ritz.grid-container {
+                --scale: 0.65;
+                transform: scale(var(--scale));
+                margin-bottom: calc((var(--scale) - 1) * var(--bill-width) * 1.3);
+            }
+        }
+
+        /* Mobile */
+        @media screen and (max-width: 539px) {
+            .ritz.grid-container {
+                --scale: 0.40;
+                transform: scale(var(--scale));
+                margin-bottom: calc((var(--scale) - 1) * var(--bill-width) * 1.3);
+            }
+        }
+
+        /* ── Print Button ── */
+        .print-btn-container {
+            text-align: center;
+            margin: 20px auto;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .print-btn {
+            padding: 12px 32px;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+            transition: all 0.2s;
+            font-family: 'Arimo', Arial, sans-serif;
+        }
+
+        .print-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.45);
+        }
+
+        .print-btn.secondary {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            box-shadow: 0 4px 14px rgba(107, 114, 128, 0.35);
+        }
+
+        .print-btn.secondary:hover {
+            box-shadow: 0 6px 20px rgba(107, 114, 128, 0.45);
+        }
+
+        /* ── Print Styles ── */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            html,
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+                width: 100%;
+            }
+
+            .bill-page-wrapper {
+                display: block;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            /* On print: fill the full printable area, no transform/zoom */
+            .ritz.grid-container {
+                box-shadow: none;
+                padding: 0 !important;
+                margin: 0 !important;
+                transform: none !important;
+                /* Override the fixed pixel width so it adapts to the
+                   printable area defined by @page */
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            .ritz .waffle {
+                width: 100% !important;
+            }
+
+            .print-btn-container {
+                display: none !important;
+            }
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 8mm 6mm;
+        }
+
+        #partyName,
+        #partyAddress {
+            padding-left: 4px !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bill-page-wrapper">
+        <div class="ritz grid-container" dir="ltr">
+            <table cellpadding="0" cellspacing="0" class="waffle"
+                style="border:2px solid #000000; border-collapse:collapse; width:100%;">
+                <tbody>
+                    <!-- Row 1: ORIGINAL / Ganesh / TAX INVOICE -->
+                    <tr style="height:28px">
+                        <td class="s1"></td>
+                        <td class="s2" colspan="2">ORIGINAL</td>
+                        <td class="s3" colspan="3">શ્રી ગણેશાય નમઃ</td>
+                        <td class="s1"></td>
+                        <td class="s2" colspan="2">TAX INVOICE</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 2: spacer -->
+                    <tr style="height:11px">
+                        <td class="s1"></td>
+                        <td class="s4" colspan="8"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 3: Company Name -->
+                    <tr style="height:47px">
+                        <td class="s1"></td>
+                        <td class="s5" colspan="8">Nilesh Enterprise</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 4: Business type -->
+                    <tr style="height:31px">
+                        <td class="s1"></td>
+                        <td class="s6" colspan="8">Art Silk Cloth Merchant &amp; Commission Agent</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 5: Address -->
+                    <tr style="height:30px">
+                        <td class="s1"></td>
+                        <td class="s7" colspan="8">Plot No. 93, Hari Om Ind. Society-2, Bamroli, Surat</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 6: GSTIN / State / Contact -->
+                    <tr style="height:19px">
+                        <td class="s1"></td>
+                        <td class="s8" colspan="2">GSTIN: 24BAYPP4689P1ZB</td>
+                        <td class="s9" colspan="2">State Code: 24</td>
+                        <td class="s9" colspan="4">Contact: 95123-26807, 99131-62697</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 7: horizontal border -->
+                    <tr style="height:17px">
+                        <td class="s10"></td>
+                        <td class="s10"></td>
+                        <td class="s10"></td>
+                        <td class="s10"></td>
+                        <td class="s10"></td>
+                        <td class="s10"></td>
+                        <td class="s10"></td>
+                        <td class="s10"></td>
+                        <td class="s10"></td>
+                        <td class="s11"></td>
+                    </tr>
+                    <!-- Row 8: BILLED TO / Invoice Date -->
+                    <tr style="height:20px">
+                        <td class="s12"></td>
+                        <td class="s13" colspan="5">BILLED TO</td>
+                        <td class="s14">Invoice Date:</td>
+                        <td class="s15" colspan="2" id="invoiceDate">05/03/2026</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 9: Party Name / Invoice No -->
+                    <tr style="height:19px">
+                        <td class="s1"></td>
+                        <td class="s16" colspan="5" id="partyName" style="padding-left:0">Sample Party</td>
+                        <td class="s14">Invoice No:</td>
+                        <td class="s15" colspan="2" id="invoiceNo">2</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 10: Party Address / Challan No -->
+                    <tr style="height:19px">
+                        <td class="s1"></td>
+                        <td class="s17" colspan="5" id="partyAddress" rowspan="2" style="padding-left:0">Sample Address
+                        </td>
+                        <td class="s18">Challan No:</td>
+                        <td class="s1" colspan="2" id="challanNo">2</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 11: Lot No -->
+                    <tr style="height:19px">
+                        <td class="s1"></td>
+                        <td class="s18">Lot No:</td>
+                        <td class="s1" colspan="2" id="lotNo"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 12: Party GST -->
+                    <tr style="height:19px">
+                        <td class="s1"></td>
+                        <td class="s15 softmerge" style="padding-left:4px">
+                            <div class="softmerge-inner" style="width:72px;left:-1px">Party GST:</div>
+                        </td>
+                        <td class="s1" colspan="2" id="partyGst"></td>
+                        <td class="s1"></td>
+                        <td class="s20"></td>
+                        <td class="s1"></td>
+                        <td class="s21"></td>
+                        <td class="s21"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 13: Broker -->
+                    <tr style="height:19px">
+                        <td class="s10"></td>
+                        <td class="s22" style="padding-left:4px">Broker:</td>
+                        <td class="s10" colspan="3" id="brokerName"></td>
+                        <td class="s23"></td>
+                        <td class="s10"></td>
+                        <td class="s10"></td>
+                        <td class="s10"></td>
+                        <td class="s11"></td>
+                    </tr>
+                    <!-- Row 14: Delivery Address -->
+                    <tr style="height:22px">
+                        <td class="s1"></td>
+                        <td class="s24 softmerge" style="padding-left:4px">
+                            <div class="softmerge-inner" style="width:198px;left:-1px">Delivery Address:</div>
+                        </td>
+                        <td class="s25"></td>
+                        <td class="s26"></td>
+                        <td class="s27"></td>
+                        <td class="s27"></td>
+                        <td class="s15"></td>
+                        <td class="s15"></td>
+                        <td class="s15"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 15: tilde -->
+                    <tr style="height:19px">
+                        <td class="s1"></td>
+                        <td class="s28" colspan="8">~</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Row 16: blank -->
+                    <tr style="height:19px">
+                        <td class="s29"></td>
+                        <td class="s29"></td>
+                        <td class="s29"></td>
+                        <td class="s29"></td>
+                        <td class="s29"></td>
+                        <td class="s30" colspan="4"></td>
+                        <td class="s31"></td>
+                    </tr>
+                    <!-- ITEM TABLE HEADER -->
+                    <tr style="height:22px">
+                        <td class="s32"></td>
+                        <td class="s33" colspan="2">Quality Name</td>
+                        <td class="s34">HSN</td>
+                        <td class="s35 softmerge">
+                            <div class="softmerge-inner" style="width:85px;left:-2px">Total Pieces</div>
+                        </td>
+                        <td class="s36 softmerge">
+                            <div class="softmerge-inner" style="width:87px;left:-2px">Total Meters</div>
+                        </td>
+                        <td class="s33">Rate</td>
+                        <td class="s33"></td>
+                        <td class="s33">Amount</td>
+                        <td class="s37"></td>
+                    </tr>
+                    <!-- ITEM ROW 1 -->
+                    <tr style="height:22px">
+                        <td class="s1"></td>
+                        <td class="s9" colspan="2" id="qualityName"></td>
+                        <td class="s9" id="hsnCode"></td>
+                        <td class="s9" id="totalPieces">3</td>
+                        <td class="s9" id="totalMeters">24.00</td>
+                        <td class="s9" id="rateText">2.00</td>
+                        <td class="s9"></td>
+                        <td class="s18" id="totalAmount">48.00</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- BLANK ITEM ROWS -->
+                    <tr style="height:22px">
+                        <td class="s1"></td>
+                        <td class="s9" colspan="2"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s18"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <tr style="height:22px">
+                        <td class="s1"></td>
+                        <td class="s9" colspan="2"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s18"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <tr style="height:22px">
+                        <td class="s1"></td>
+                        <td class="s9" colspan="2"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s18"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <tr style="height:22px">
+                        <td class="s1"></td>
+                        <td class="s9" colspan="2"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s18"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <tr style="height:22px">
+                        <td class="s1"></td>
+                        <td class="s9" colspan="2"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s18"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Less row -->
+                    <tr style="height:20px">
+                        <td class="s1"></td>
+                        <td class="s9"></td>
+                        <td class="s1"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s38">Less</td>
+                        <td class="s29"></td>
+                        <td class="s18">0.00</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Discounted Amount -->
+                    <tr style="height:20px">
+                        <td class="s1"></td>
+                        <td class="s9"></td>
+                        <td class="s1"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s40" colspan="2">Discounted Amount:</td>
+                        <td class="s14">48.00</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Spacer -->
+                    <tr style="height:8px">
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- SGST -->
+                    <tr style="height:18px">
+                        <td class="s1"></td>
+                        <td class="s9"></td>
+                        <td class="s1"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s8"></td>
+                        <td class="s18">SGST Amount</td>
+                        <td class="s18" id="sgstPercent">2.5%</td>
+                        <td class="s18" id="sgstAmount">1.20</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- CGST -->
+                    <tr style="height:18px">
+                        <td class="s1"></td>
+                        <td class="s9"></td>
+                        <td class="s1"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s18">CGST Amount</td>
+                        <td class="s18" id="cgstPercent">2.5%</td>
+                        <td class="s18" id="cgstAmount">1.20</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- IGST -->
+                    <tr style="height:18px">
+                        <td class="s1"></td>
+                        <td class="s9"></td>
+                        <td class="s1"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s8"></td>
+                        <td class="s41">IGST Amount</td>
+                        <td class="s41" id="igstPercent">0.0%</td>
+                        <td class="s41" id="igstAmount">0.00</td>
+                        <td class="s11"></td>
+                    </tr>
+                    <!-- Sum of Amount -->
+                    <tr style="height:20px">
+                        <td class="s29"></td>
+                        <td class="s38"></td>
+                        <td class="s29"></td>
+                        <td class="s9"></td>
+                        <td class="s9"></td>
+                        <td class="s42"></td>
+                        <td class="s43 softmerge">
+                            <div class="softmerge-inner" style="width:119px;left:-15px">Sum of Amount</div>
+                        </td>
+                        <td class="s44"></td>
+                        <td class="s18" id="sumOfAmount">50.40</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Payment Terms / Round off -->
+                    <tr style="height:20px">
+                        <td class="s45" colspan="3" style="text-align:left;padding-left:8px" id="paymentTerms">Payment
+                            Within 2 Days</td>
+                        <td class="s8"></td>
+                        <td class="s9"></td>
+                        <td class="s8"></td>
+                        <td class="s46">Round off (- +)</td>
+                        <td class="s47"></td>
+                        <td class="s46" id="roundOffAmount">-0.40</td>
+                        <td class="s31"></td>
+                    </tr>
+                    <!-- Due Date / Total Amount -->
+                    <tr style="height:20px">
+                        <td class="s45" colspan="3" style="text-align:left;padding-left:8px">Due Date: <span
+                                id="dueDate">7/03/2026</span></td>
+                        <td class="s8"></td>
+                        <td class="s8"></td>
+                        <td class="s48"></td>
+                        <td class="s49" colspan="2">Total Amount:</td>
+                        <td class="s49" id="grandTotal">50</td>
+                        <td class="s37"></td>
+                    </tr>
+                    <!-- Interest Per Day -->
+                    <tr style="height:19px">
+                        <td class="s45" colspan="3" style="text-align:left;padding-left:8px" id="interestPerDay">
+                            Interest Per Day 0.00 INR</td>
+                        <td class="s27" colspan="2"></td>
+                        <td class="s27"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s18"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Amount In Words -->
+                    <tr style="height:23px">
+                        <td class="s10"></td>
+                        <td class="s50" colspan="2">Amount In Words:</td>
+                        <td class="s51" colspan="6" id="amountInWords">Fifty Only</td>
+                        <td class="s11"></td>
+                    </tr>
+                    <!-- Bank Details header -->
+                    <tr style="height:24px">
+                        <td class="s1"></td>
+                        <td class="s8" colspan="8">Bank Details</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Bank Details row -->
+                    <tr style="height:26px">
+                        <td class="s10"></td>
+                        <td class="s10" colspan="8">
+                            <span
+                                style="font-size:11pt;font-family:'Arimo',Arial,sans-serif;font-weight:bold;color:#000">Name:</span>
+                            <span style="font-size:11pt;font-family:'Arimo',Arial,sans-serif;color:#000"> THE MEHSANA
+                                URBAN CO-OP. BANK LTD.</span>
+                            <span
+                                style="font-size:11pt;font-family:'Arimo',Arial,sans-serif;font-weight:bold;color:#000;padding-left:20px">Account
+                                No:</span>
+                            <span style="font-size:11pt;font-family:'Arimo',Arial,sans-serif;color:#000"> 00211101005801
+                            </span>
+                            <span
+                                style="font-size:11pt;font-family:'Arimo',Arial,sans-serif;font-weight:bold;color:#000;padding-left:20px">IFSC:</span>
+                            <span
+                                style="font-size:11pt;font-family:'Arimo',Arial,sans-serif;color:#000">MSNU0000021</span>
+                        </td>
+                        <td class="s11"></td>
+                    </tr>
+                    <!-- spacer -->
+                    <tr style="height:12px">
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Jurisdiction / No Dyeing -->
+                    <tr style="height:20px">
+                        <td class="s1"></td>
+                        <td class="s52" colspan="4">SUBJECT TO SURAT JURISDICTION</td>
+                        <td class="s53" colspan="4">NO DYEING GUARANTEE</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Terms & Conditions -->
+                    <tr style="height:24px">
+                        <td class="s1"></td>
+                        <td class="s54" colspan="8">Terms &amp; Conditions</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <tr style="height:20px">
+                        <td class="s1"></td>
+                        <td class="s55" colspan="8" rowspan="3">
+                            (1) Interest at 1.5% per month will be charged after due date of the bill.<br />
+                            (2) We are not responsible for any deficit in the goods before or after dyeing or
+                            printing.<br />
+                            (3) The goods is purchased on your A/c &amp; Risk.
+                        </td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <tr style="height:20px">
+                        <td class="s1"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <tr style="height:20px">
+                        <td class="s1"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Signature section -->
+                    <tr style="height:23px">
+                        <td class="s1"></td>
+                        <td class="s56"></td>
+                        <td class="s56"></td>
+                        <td class="s56"></td>
+                        <td class="s56"></td>
+                        <td class="s56"></td>
+                        <td class="s57" colspan="3">For, Nilesh Enterprise</td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <tr style="height:35px">
+                        <td class="s1"></td>
+                        <td class="s58"></td>
+                        <td class="s58"></td>
+                        <td class="s58"></td>
+                        <td class="s58"></td>
+                        <td class="s58"></td>
+                        <td class="s59" colspan="3"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <tr style="height:23px">
+                        <td class="s1"></td>
+                        <td class="s60" colspan="4">
+                            <span
+                                style="font-size:11pt;font-family:'Arimo',Arial,sans-serif;font-weight:bold;color:#434343">Receiver's
+                                Sign:</span>
+                            <span
+                                style="font-size:11pt;font-family:'Arimo',Arial,sans-serif;color:#434343">___________________________</span>
+                        </td>
+                        <td class="s60"></td>
+                        <td class="s7" colspan="3">__________________________________</td>
+                        <td class="s61"></td>
+                    </tr>
+                    <tr style="height:19px">
+                        <td class="s1"></td>
+                        <td class="s1" colspan="4"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s1"></td>
+                        <td class="s0r"></td>
+                    </tr>
+                    <!-- Bottom border -->
+                    <tr style="height:19px">
+                        <td class="s63"></td>
+                        <td class="s63"></td>
+                        <td class="s63"></td>
+                        <td class="s63"></td>
+                        <td class="s63"></td>
+                        <td class="s63"></td>
+                        <td class="s63"></td>
+                        <td class="s63"></td>
+                        <td class="s63"></td>
+                        <td class="s64"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- Print Button -->
+        <div class="print-btn-container">
+            <button class="print-btn" onclick="window.print()">&#x1F5A8;&#xFE0F; Print Bill</button>
+            <button class="print-btn secondary" onclick="window.close()">&#x2715; Close</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var urlParams = new URLSearchParams(window.location.search);
+            var params = urlParams;
+
+            function numberToIndianWords(num) {
+                if (num === 0) return "Zero";
+                if (num < 0) return "Minus " + numberToIndianWords(-num);
+                var ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+                    "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+                var tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+                function twoDigits(n) {
+                    if (n < 20) return ones[n];
+                    return tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
+                }
+                function threeDigits(n) {
+                    if (n >= 100) return ones[Math.floor(n / 100)] + " Hundred" + (n % 100 ? " " + twoDigits(n % 100) : "");
+                    return twoDigits(n);
+                }
+                var result = "";
+                var crore = Math.floor(num / 10000000); num %= 10000000;
+                var lakh = Math.floor(num / 100000); num %= 100000;
+                var thousand = Math.floor(num / 1000); num %= 1000;
+                var remainder = num;
+                if (crore) result += threeDigits(crore) + " Crore ";
+                if (lakh) result += twoDigits(lakh) + " Lakh ";
+                if (thousand) result += twoDigits(thousand) + " Thousand ";
+                if (remainder) result += threeDigits(remainder);
+                return result.trim();
+            }
+
+            function setText(id, val) {
+                var el = document.getElementById(id);
+                if (el) el.innerText = val;
+            }
+
+            var API_BASE = "/api";
+
+            async function loadBill() {
+                var billId = urlParams.get("id");
+                if (billId) {
+                    try {
+                        var resp = await fetch(API_BASE + "/challan/" + billId);
+                        var json = await resp.json();
+                        if (json.success && json.challan) {
+                            var d = json.challan;
+                            var mp = new URLSearchParams();
+                            if (d.date) mp.append("invoiceDate", d.date);
+                            if (d.party_name) mp.append("partyName", d.party_name);
+                            if (d.party_address) mp.append("partyAddress", d.party_address);
+                            if (d.gstin) mp.append("partyGst", d.gstin);
+                            if (d.broker) mp.append("brokerName", d.broker);
+                            if (d.bill_no) mp.append("invoiceNo", d.bill_no);
+                            if (d.challan_no) mp.append("challanNo", d.challan_no);
+                            if (d.lot_no) mp.append("lotNo", d.lot_no);
+                            if (d.quality) mp.append("qualityName", d.quality);
+                            if (d.total_taka) mp.append("totalPieces", d.total_taka);
+                            if (d.total_meters) mp.append("totalMeters", d.total_meters);
+                            if (d.rate) mp.append("rateText", d.rate);
+                            if (d.payment_days) mp.append("paymentDay", d.payment_days);
+                            if (d.hsn_code) mp.append("hsnCode", d.hsn_code);
+                            params = mp;
+                        }
+                    } catch (_e) { /* use URL params fallback */ }
+                }
+
+                ["invoiceDate", "partyName", "partyAddress", "partyGst", "brokerName",
+                    "invoiceNo", "challanNo", "lotNo", "qualityName", "hsnCode",
+                    "totalPieces", "totalMeters", "rateText"].forEach(function (f) {
+                        var val = params.get(f);
+                        if (val) setText(f, val);
+                    });
+
+                var totalMeters = parseFloat(params.get("totalMeters") || "0");
+                var rate = parseFloat(params.get("rateText") || "0");
+                var partyGst = params.get("partyGst") || "";
+                var isInterState = partyGst && !partyGst.startsWith("24");
+                var amount = totalMeters * rate;
+                setText("totalAmount", amount.toFixed(2));
+                var less = 0;
+                var discountedAmount = amount - less;
+
+                var tds = document.querySelectorAll("td");
+                for (var i = 0; i < tds.length; i++) {
+                    var txt = tds[i].innerText.trim();
+                    if (txt === "Discounted Amount:" || txt === "Discounted Amount") {
+                        var next = tds[i].nextElementSibling;
+                        while (next && next.innerText.trim() === "") next = next.nextElementSibling;
+                        if (next) next.innerText = discountedAmount.toFixed(2);
+                    }
+                    if (txt === "Less") {
+                        var next2 = tds[i].nextElementSibling;
+                        while (next2 && next2.innerText.trim() === "") next2 = next2.nextElementSibling;
+                        if (next2) next2.innerText = less.toFixed(2);
+                    }
+                }
+
+                if (params.get("paymentDay")) {
+                    var el = document.getElementById("paymentTerms");
+                    if (el) el.innerText = "Payment Within " + params.get("paymentDay") + " Days";
+                    var invoiceDateStr = params.get("invoiceDate");
+                    if (invoiceDateStr) {
+                        var parts = invoiceDateStr.split("/");
+                        if (parts.length === 3) {
+                            var date = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+                            date.setDate(date.getDate() + parseInt(params.get("paymentDay") || "0"));
+                            var dueDateEl = document.getElementById("dueDate");
+                            if (dueDateEl) {
+                                dueDateEl.innerText =
+                                    date.getDate().toString().padStart(2, "0") + "/" +
+                                    (date.getMonth() + 1).toString().padStart(2, "0") + "/" +
+                                    date.getFullYear();
+                            }
+                        }
+                    }
+                }
+
+                var sgst = 0, cgst = 0, igst = 0;
+                sgst = discountedAmount * 0.025;
+                cgst = discountedAmount * 0.025;
+                igst = 0;
+                setText("igstPercent", "0.0%");
+                setText("sgstPercent", "2.5%");
+                setText("cgstPercent", "2.5%");
+
+                setText("sgstAmount", sgst.toFixed(2));
+                setText("cgstAmount", cgst.toFixed(2));
+                setText("igstAmount", igst.toFixed(2));
+
+                var sumAmount = discountedAmount + sgst + cgst + igst;
+                setText("sumOfAmount", sumAmount.toFixed(2));
+                var roundedSum = Math.round(sumAmount);
+                var roundOff = roundedSum - sumAmount;
+                setText("roundOffAmount", (roundOff > 0 ? "+" : "") + roundOff.toFixed(2));
+                setText("grandTotal", roundedSum.toString());
+
+                var interestPerDayVal = Math.floor((roundedSum * 0.18) / 365 * 100) / 100;
+                setText("interestPerDay", "Interest Per Day " + interestPerDayVal.toFixed(2) + " INR");
+
+                try { setText("amountInWords", numberToIndianWords(roundedSum) + " Only"); } catch (_e) { }
+
+                if (urlParams.get("autoprint") === "true") setTimeout(function () { window.print(); }, 1000);
+            }
+
+            loadBill();
+        })();
+    </script>
+</body>
+
+</html>

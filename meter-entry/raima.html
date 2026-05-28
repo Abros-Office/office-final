@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400..700;1,400..700&display=swap"
+        rel="stylesheet">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Textile Business - Bill & Challan Management</title>
+    <script>
+        // Centralized Authentication Check
+        (function() {
+            const authDataStr = localStorage.getItem('officeAuth');
+            const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+            
+            if (!authDataStr) {
+                window.location.href = '../index.html';
+                return;
+            }
+
+            const authData = JSON.parse(authDataStr);
+            const now = new Date().getTime();
+
+            if (!authData.authenticated || (now - authData.timestamp) > SESSION_DURATION) {
+                localStorage.removeItem('officeAuth');
+                window.location.href = '../index.html';
+            }
+        })();
+    </script>
+    <!-- <link rel="stylesheet" href="styles.css"> -->
+    <style>
+        :root {
+            --primary: #1e40af;
+            --primary-hover: #1e3a8a;
+            --secondary: #2563eb;
+            --background: #FFFFFF;
+            --text: #111827;
+            --text-secondary: #6b7280;
+            --error: #dc2626;
+            --success: #10b981;
+            --border: #d1d5db;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --background-light: #f9fafb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            padding: 1.5rem;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        header h1 {
+            font-size: 1.75em;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        header p {
+            font-size: 0.95em;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            padding: 0 0.5rem;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 0.875rem 1.25rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9375rem;
+            color: var(--text);
+            text-align: center;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            font-weight: 600;
+            white-space: nowrap;
+            flex: 0 1 auto;
+        }
+
+        .nav-btn:hover {
+            background: var(--secondary);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(30, 64, 175, 0.3);
+        }
+
+        /* Mobile Navigation Styles */
+        @media (max-width: 768px) {
+            nav {
+                gap: 8px;
+                margin-bottom: 20px;
+                padding: 0 0.5rem;
+            }
+
+            .nav-btn {
+                flex: 1 1 calc(50% - 8px);
+                min-width: 140px;
+                padding: 0.75rem 0.5rem;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav {
+                gap: 6px;
+                margin-bottom: 15px;
+                flex-wrap: wrap;
+            }
+
+            .nav-btn {
+                flex: 1 1 calc(50% - 6px);
+                min-width: 0;
+                padding: 0.75rem 0.5rem;
+                font-size: 0.6875rem;
+                line-height: 1.3;
+            }
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 12px;
+            margin: 1rem 0;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .form-section h2 {
+            color: var(--text);
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-align: center;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.375rem;
+            color: var(--text);
+            font-size: 0.875rem;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            padding: 0.625rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9375rem;
+            transition: all 0.2s ease;
+            background: white;
+            box-shadow: none;
+            color: var(--text);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            transform: none;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        .download-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .btn-primary,
+        .btn-secondary,
+        .btn-info,
+        .btn-success {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-hover) 0%, #1e3a8a 100%);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #374151;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #1f2937;
+            transform: translateY(-1px);
+        }
+
+        .btn-info {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        /* Meter Entry Grid Styles */
+        .meter-grid-container {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        .meter-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1rem;
+            min-width: 800px;
+        }
+
+        .meter-column {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .meter-column-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #f5f5f5;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .meter-column-header div {
+            padding: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.8rem;
+            border-right: 1px solid #ddd;
+        }
+
+        .meter-column-header div:last-child {
+            border-right: none;
+        }
+
+        .meter-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-bottom: 1px solid #eee;
+        }
+
+        .meter-row:last-child {
+            border-bottom: none;
+        }
+
+        .meter-number {
+            padding: 0.3rem;
+            text-align: center;
+            background: #f9f9f9;
+            font-weight: 500;
+            color: #666;
+            font-size: 0.8rem;
+            border-right: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .meter-input-cell {
+            padding: 0.2rem;
+        }
+
+        .meter-input-cell input {
+            width: 100%;
+            border: none;
+            padding: 0.3rem;
+            text-align: center;
+            font-size: 0.8rem;
+            background: transparent;
+        }
+
+        .meter-input-cell input:focus {
+            outline: 1px solid var(--primary);
+            background: #f0f7ff;
+        }
+
+        .column-total {
+            background: #f0f7ff;
+            padding: 0.4rem;
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.8rem;
+            border-top: 2px solid #ddd;
+        }
+
+        .grid-summary {
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .progress-info {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .group-info h3 {
+            color: #333;
+            font-size: 1.1rem;
+            margin: 0 0 0.3rem 0;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .group-info p {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 0;
+            text-align: center;
+            opacity: 0.9;
+        }
+
+        .bottom-navigation {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 1rem 0;
+            padding: 0.75rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: none;
+        }
+
+        .bottom-navigation button {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 6px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            flex: 1;
+            max-width: 110px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(33, 150, 243, 0.3);
+        }
+
+        .bottom-navigation button:hover:not(:disabled) {
+            background: #1976D2;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(33, 150, 243, 0.4);
+        }
+
+        .bottom-navigation button:disabled {
+            background: #f5f5f5;
+            color: #999;
+            border-color: #ddd;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .meter-group {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .meter-group.active {
+            display: grid;
+        }
+
+        .meter-input {
+            display: flex;
+            flex-direction: column;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .meter-input:hover {
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(33, 150, 243, 0.15);
+        }
+
+        .meter-input label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+            color: #666;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .meter-input input {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            text-align: center;
+            background: #fafafa;
+            transition: all 0.3s ease;
+        }
+
+        .meter-input input:focus {
+            border-color: var(--primary);
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.2);
+        }
+
+        .summary-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .summary-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .summary-item strong {
+            display: block;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.5rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .form-section {
+                padding: 1rem;
+                margin: 0.5rem 0;
+            }
+
+            .meter-group {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .form-actions button {
+                width: 100%;
+                padding: 1rem;
+            }
+
+            .bottom-navigation {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .bottom-navigation button {
+                max-width: none;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .meter-group {
+                grid-template-columns: 1fr;
+            }
+
+            .meter-input input {
+                font-size: 1.1rem;
+                padding: 1rem;
+            }
+        }
+
+        /* 📱 Enhanced Mobile Form Styling */
+        @media (max-width: 768px) {
+
+            /* Form group mobile enhancements */
+            .form-group {
+                margin-bottom: 1.2rem;
+                width: 100%;
+            }
+
+            .form-group label {
+                font-size: 0.95rem;
+                font-weight: 600;
+                margin-bottom: 8px;
+                display: block;
+                color: #333;
+            }
+
+            .form-group input,
+            .form-group textarea {
+                width: 100% !important;
+                font-size: 16px !important;
+                /* Prevents zoom on iOS */
+                padding: 14px 16px !important;
+                border: 2px solid #ddd !important;
+                border-radius: 10px !important;
+                box-sizing: border-box !important;
+                -webkit-appearance: none !important;
+                appearance: none !important;
+                background: white !important;
+                transition: all 0.3s ease !important;
+                max-width: 100% !important;
+            }
+
+            .form-group input:focus,
+            .form-group textarea:focus {
+                border-color: #667eea !important;
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+                outline: none !important;
+                transform: none !important;
+                /* Remove scale on mobile */
+            }
+
+            /* Autocomplete mobile styling */
+            .autocomplete-container {
+                width: 100% !important;
+                position: relative !important;
+            }
+
+            .autocomplete-dropdown {
+                left: 0 !important;
+                right: 0 !important;
+                max-height: 250px !important;
+                border-radius: 0 0 12px 12px !important;
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+                z-index: 9999 !important;
+            }
+
+            .autocomplete-item {
+                padding: 16px !important;
+                border-bottom: 1px solid #f0f0f0 !important;
+            }
+
+            .party-name {
+                font-size: 1rem !important;
+                margin-bottom: 6px !important;
+            }
+
+            .party-details {
+                font-size: 0.85rem !important;
+                line-height: 1.4 !important;
+            }
+
+            /* Navigation mobile styling */
+            .navigation {
+                flex-direction: column !important;
+                gap: 0.8rem !important;
+                padding: 1rem !important;
+                background: #f8f9fa !important;
+                border-radius: 12px !important;
+                margin-bottom: 1rem !important;
+            }
+
+            .nav-btn {
+                width: 100% !important;
+                padding: 16px !important;
+                font-size: 1rem !important;
+                border-radius: 10px !important;
+                min-height: 50px !important;
+                touch-action: manipulation !important;
+            }
+
+            /* Header mobile styling */
+            header {
+                padding: 1rem !important;
+                text-align: center !important;
+            }
+
+            header h1 {
+                font-size: 1.8rem !important;
+                margin-bottom: 0.5rem !important;
+            }
+
+            header p {
+                font-size: 1rem !important;
+            }
+
+            /* Container mobile adjustments */
+            .container {
+                padding: 0.5rem !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+
+            .form-section {
+                padding: 1rem !important;
+                margin-bottom: 1rem !important;
+                border-radius: 12px !important;
+            }
+        }
+
+        /* 📱 Extra Small Mobile Devices (480px and below) */
+        @media (max-width: 480px) {
+            .container {
+                padding: 0.25rem !important;
+            }
+
+            .form-section {
+                padding: 0.75rem !important;
+                margin-bottom: 0.75rem !important;
+            }
+
+            .form-group {
+                margin-bottom: 1rem !important;
+            }
+
+            .form-group input,
+            .form-group textarea {
+                font-size: 16px !important;
+                /* Critical for iOS */
+                padding: 12px 14px !important;
+                border-radius: 8px !important;
+            }
+
+            .form-group label {
+                font-size: 0.9rem !important;
+                margin-bottom: 6px !important;
+            }
+
+            .nav-btn {
+                padding: 14px !important;
+                font-size: 0.95rem !important;
+                min-height: 48px !important;
+            }
+
+            .navigation {
+                padding: 0.75rem !important;
+                gap: 0.6rem !important;
+            }
+
+            header h1 {
+                font-size: 1.6rem !important;
+            }
+
+            header p {
+                font-size: 0.9rem !important;
+            }
+
+            /* Autocomplete adjustments for small screens */
+            .autocomplete-item {
+                padding: 14px !important;
+            }
+
+            .party-name {
+                font-size: 0.95rem !important;
+            }
+
+            .party-details {
+                font-size: 0.8rem !important;
+            }
+        }
+
+        /* 📱 Mobile Touch Improvements */
+        @media (max-width: 768px) {
+
+            /* Better touch targets */
+            button,
+            .btn-primary,
+            .btn-secondary,
+            .btn-info,
+            .nav-btn {
+                min-height: 44px !important;
+                /* iOS recommended */
+                touch-action: manipulation !important;
+                -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1) !important;
+            }
+
+            /* Prevent zoom on input focus */
+            input,
+            textarea,
+            select {
+                font-size: 16px !important;
+                -webkit-text-size-adjust: 100% !important;
+            }
+
+            /* Smooth scrolling for mobile */
+            html {
+                scroll-behavior: smooth !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
+
+            /* Better form spacing on mobile */
+            .form-grid {
+                gap: 1rem !important;
+                padding: 0 !important;
+            }
+
+            /* Auto-increment input mobile styling */
+            .auto-increment-input {
+                background: linear-gradient(135deg, #f8f9ff, #ffffff) !important;
+                border: 2px solid #4CAF50 !important;
+            }
+
+            /* Loading overlay mobile adjustments */
+            .loading-overlay {
+                padding: 1rem !important;
+            }
+
+            .loading-content {
+                max-width: 90% !important;
+                padding: 2rem 1.5rem !important;
+            }
+
+            .loading-text {
+                font-size: 1.1rem !important;
+            }
+
+            .loading-subtext {
+                font-size: 0.9rem !important;
+            }
+        }
+
+        /* 📱 Landscape Mobile Adjustments */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .container {
+                padding: 0.5rem !important;
+            }
+
+            .form-section {
+                padding: 0.75rem !important;
+                margin-bottom: 0.75rem !important;
+            }
+
+            .form-group {
+                margin-bottom: 0.8rem !important;
+            }
+
+            header {
+                padding: 0.75rem !important;
+            }
+
+            header h1 {
+                font-size: 1.5rem !important;
+            }
+        }
+
+        /* 📱 Mobile Responsive for Old Bills Section */
+        @media (max-width: 768px) {
+            #old-bills-tab {
+                padding: 1rem !important;
+            }
+
+            #old-bills-tab h2 {
+                font-size: 1.1rem !important;
+                margin-bottom: 1rem !important;
+            }
+
+            #old-bills-tab input[type="text"] {
+                font-size: 14px !important;
+                padding: 10px !important;
+            }
+
+            .bill-card {
+                padding: 12px !important;
+                margin-bottom: 12px !important;
+            }
+
+            .bill-card>div {
+                flex-direction: column !important;
+                gap: 12px !important;
+            }
+
+            .bill-card h3 {
+                font-size: 0.95rem !important;
+                margin-bottom: 8px !important;
+            }
+
+            .bill-card>div>div:first-child {
+                width: 100% !important;
+            }
+
+            .bill-card>div>div:last-child {
+                width: 100% !important;
+                justify-content: center !important;
+                flex-wrap: wrap !important;
+            }
+
+            .bill-card button {
+                flex: 1 1 auto !important;
+                min-width: 100px !important;
+                padding: 10px 14px !important;
+                font-size: 0.8rem !important;
+            }
+
+            .bill-card span {
+                display: block !important;
+                margin-right: 0 !important;
+                margin-bottom: 5px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #old-bills-tab {
+                padding: 0.75rem !important;
+            }
+
+            #old-bills-tab h2 {
+                font-size: 1rem !important;
+            }
+
+            .bill-card {
+                padding: 10px !important;
+            }
+
+            .bill-card h3 {
+                font-size: 0.875rem !important;
+            }
+
+            .bill-card>div>div:last-child {
+                gap: 6px !important;
+            }
+
+            .bill-card button {
+                padding: 9px 12px !important;
+                font-size: 0.75rem !important;
+                min-width: 90px !important;
+            }
+
+            .bill-card span {
+                font-size: 0.8rem !important;
+            }
+        }
+
+
+
+
+
+        /* Focus and active states for better mobile interaction */
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .meter-input input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            outline: none;
+        }
+
+        /* Better touch targets for mobile */
+        .nav-btn,
+        .btn-primary,
+        .btn-secondary,
+        .btn-info,
+        .navigation button {
+            min-height: 44px;
+            /* iOS recommended touch target */
+            touch-action: manipulation;
+            /* Prevents double-tap zoom */
+        }
+
+        /* Improved meter input styling for mobile */
+        .meter-input input {
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .meter-input input:focus {
+            transform: scale(1.02);
+            border-width: 3px;
+        }
+
+        /* Active meter input highlighting */
+        .meter-input.active {
+            border-color: var(--success);
+            border-width: 5px;
+            box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.3);
+        }
+
+        .meter-input.active input {
+            border-color: var(--success);
+            border-width: 4px;
+            background: #f8fff8;
+        }
+
+        /* 🔄 Loading States & Button Protection */
+        .btn-loading {
+            position: relative;
+            pointer-events: none;
+            opacity: 0.7;
+            cursor: not-allowed !important;
+        }
+
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 16px;
+            height: 16px;
+            margin: -8px 0 0 -8px;
+            border: 2px solid transparent;
+            border-top: 2px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            display: none;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            min-width: 300px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e5e7eb;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        .loading-text {
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .loading-subtext {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 0.5rem;
+        }
+
+        /* 🔍 Autocomplete Styling */
+        .autocomplete-container {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #667eea;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: none;
+        }
+
+        .autocomplete-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s ease;
+        }
+
+        .autocomplete-item:hover {
+            background-color: #f8f9ff;
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item.selected {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .party-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .party-details {
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.3;
+        }
+
+        .autocomplete-item.selected .party-name,
+        .autocomplete-item.selected .party-details {
+            color: white;
+        }
+
+        /* Auto-increment styling */
+        .auto-increment-input {
+            background: linear-gradient(135deg, #f8f9ff, #ffffff);
+            border: 2px solid #4CAF50 !important;
+        }
+
+        /* Animations for temporary messages */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>Raima Fab Bill & Challan Management</h1>
+                    <p>Bill & Challan Generation System</p>
+                </div>
+                <button onclick="logoutOffice()"
+                    style="background: #111827; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s ease;">
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <nav>
+            <button onclick="showBillForm()" class="nav-btn active" id="bill-btn">Bill/Challan Form</button>
+            <button onclick="showMeterForm()" class="nav-btn" id="meter-btn">Meter Entry</button>
+            <button onclick="showOldBillsTab()" class="nav-btn" id="old-bills-btn">Download Old Bills</button>
+            <button onclick="openUgaraniManagement()" class="nav-btn" id="ugarani-btn">Ugarani Management</button>
+        </nav>
+
+        <!-- Bill/Challan Form -->
+        <div id="bill-form" class="form-section">
+            <h2>Bill & Challan Details</h2>
+            <form id="billChallanForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="challanDate">Challan Date:</label>
+                        <input type="date" id="challanDate" name="challanDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="billNo">Bill No:</label>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="text" id="billNo" name="billNo" required style="flex: 1;">
+
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="challanNo">Challan No:</label>
+                        <input type="text" id="challanNo" name="challanNo" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lotNo">Lot No:</label>
+                        <input type="text" id="lotNo" name="lotNo" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rate">Rate:</label>
+                        <input type="number" id="rate" name="rate" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentDay">Payment Day:</label>
+                        <input type="number" id="paymentDay" name="paymentDay" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quality">Quality:</label>
+                        <input type="text" id="quality" name="quality" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="partyName">Party Name:</label>
+                        <input type="text" id="partyName" name="partyName" list="partyList" required
+                            placeholder="Type party name..." oninput="handlePartySelect(this.value)">
+                        <datalist id="partyList"></datalist>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="partyAddress">Party Address:</label>
+                        <textarea id="partyAddress" name="partyAddress" rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gstNo">GST No:</label>
+                        <input type="text" id="gstNo" name="gstNo" required
+                            oninput="this.value = this.value.toUpperCase()">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="broker">Broker:</label>
+                        <input type="text" id="broker" name="broker" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="reset" class="btn-secondary">Clear Form</button>
+                    <button type="button" onclick="showMeterForm()" class="btn-info">Meter Entry</button>
+                    <button type="button" onclick="goToHomePage()" class="btn-info">Back to Home Page</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Meter Entry Form -->
+        <div id="meter-form" class="form-section" style="display: none;">
+            <h2>📏 Meter Entry</h2>
+
+            <!-- AI Image Upload Section -->
+            <div class="ai-upload-section"
+                style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 2px dashed #2563eb; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; text-align: center;">
+                <h3 style="color: #1e40af; margin-bottom: 0.75rem; font-size: 1.1rem;">🤖 AI-Powered Meter Entry</h3>
+                <p style="color: #475569; font-size: 0.875rem; margin-bottom: 1rem;">Upload an image of your meter
+                    readings and let AI extract the data automatically</p>
+
+                <div
+                    style="display: flex; gap: 0.75rem; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    <input type="file" id="meterImageInput" accept="image/*" style="display: none;"
+                        onchange="handleMeterImageUpload(event)">
+                    <button type="button" class="btn-primary"
+                        onclick="document.getElementById('meterImageInput').click()"
+                        style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                        📸 Upload Meter Image
+                    </button>
+                    <button type="button" class="btn-info" onclick="captureMeterImage()"
+                        style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                        📷 Capture Photo
+                    </button>
+                </div>
+
+                <div id="imagePreviewContainer" style="margin-top: 1rem; display: none;">
+                    <img id="imagePreview"
+                        style="max-width: 300px; max-height: 200px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    <div style="margin-top: 0.5rem;">
+                        <button type="button" class="btn-success" onclick="processImageWithGemini()"
+                            id="processImageBtn" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                            ✨ Extract Meter Data with AI
+                        </button>
+                    </div>
+                </div>
+
+                <div id="aiProcessingStatus"
+                    style="margin-top: 1rem; display: none; padding: 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <div class="spinner"
+                        style="border: 3px solid #f3f4f6; border-top: 3px solid #2563eb; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto;">
+                    </div>
+                    <p id="aiStatusText" style="margin-top: 0.75rem; color: #1e40af; font-weight: 600;">Processing image
+                        with AI...</p>
+                </div>
+            </div>
+
+            <div class="meter-grid-container">
+                <div class="meter-grid" id="meterGrid">
+                    <!-- 6 columns will be generated by JavaScript -->
+                </div>
+
+                <div class="grid-summary">
+                    <div class="progress-info">
+                        <span id="progressText">0 out of 72 pieces filled</span>
+                    </div>
+                    <div id="grandTotalSection"
+                        style="margin-top: 1rem; padding: 1rem; background: #f0f7ff; border-radius: 8px; border: 2px solid var(--primary); display: none;">
+                        <div style="font-size: 1.1rem; color: var(--text);">
+                            <strong>Total Taka (Pieces): </strong><span id="totalTakaCount"
+                                style="color: var(--primary); font-size: 1.25rem;">0</span>
+                        </div>
+                        <div style="font-size: 1.1rem; color: var(--text); margin-top: 0.5rem;">
+                            <strong>Grand Total Meter: </strong><span id="grandTotalMeter"
+                                style="color: var(--primary); font-size: 1.25rem;">0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn-info" onclick="sortMeterValues('desc')">Sort Values(Z to A)</button>
+                <button type="button" class="btn-info" onclick="sortMeterValues('asc')">Sort Values(A to Z)</button>
+                <button type="button" class="btn-success" onclick="saveCompleteData()">📊 Save Complete Data</button>
+                <button type="button" onclick="showBillForm()" class="btn-info">📋 Bill/Challan</button>
+                <button type="button" class="btn-secondary" onclick="clearAllMeters()">🗑️ Clear All</button>
+            </div>
+        </div>
+
+        <!-- Summary Display -->
+        <div id="summary" class="summary-section" style="display: none;">
+            <h3>Entry Summary</h3>
+            <div id="summaryContent"></div>
+            <button onclick="hideSummary()" class="btn-secondary">Close Summary</button>
+        </div>
+
+        <!-- Old Bills Tab -->
+        <div id="old-bills-tab" class="form-section" style="display: none;">
+            <h2>Download Old Bills & Challans</h2>
+
+            <div style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center;">
+                <input type="text" id="searchBill" placeholder="Search by Bill No, Challan No, or Party Name..."
+                    style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px;"
+                    oninput="filterOldBills()">
+                <button onclick="loadOldBills()" class="btn-primary">🔄 Refresh List</button>
+            </div>
+
+            <div id="oldBillsLoading" style="text-align: center; padding: 40px; display: none;">
+                <div class="spinner"></div>
+                <p>Loading bills from database...</p>
+            </div>
+
+            <div id="oldBillsList" style="display: none;">
+                <!-- Bills will be loaded here -->
+            </div>
+
+            <div id="oldBillsEmpty" style="text-align: center; padding: 40px; color: #666; display: none;">
+                <p style="font-size: 48px; margin-bottom: 10px;">📄</p>
+                <p style="font-size: 18px; margin-bottom: 5px;">No bills found</p>
+                <p style="font-size: 14px;">Create your first bill to see it here</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔄 Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <div class="loading-text" id="loadingText">Processing...</div>
+            <div class="loading-subtext" id="loadingSubtext">Please wait while we save your data</div>
+        </div>
+    </div>
+
+    <script>
+        // =============== CONFIGURATION ===============
+        const FORM_NAME = 'raima';
+        const API_BASE_URL = '/api';
+        const GEMINI_API_KEY = 'YOUR_GEMINI_API_KEY_HERE';
+        const GEMINI_PRIMARY_MODEL = 'gemini-2.0-flash';
+        const GEMINI_FALLBACK_MODEL = 'gemini-1.5-flash';
+
+        // =============== GLOBAL STATE ===============
+        let lastBillNumber = 0;
+        let lastChallanNumber = 0;
+        let isProcessing = false;
+        let isPartyDataLoaded = false;
+        let partyDatabase = [];
+        let allBillsData = [];
+        let maxPieces = 72;
+        let currentUser = { email: 'abros.office@gmail.com', name: 'Abros Office' };
+        let authToken = 'mock-token';
+        let isAuthenticated = true;
+
+        // =============== INITIALIZATION ===============
+        window.onload = function () {
+            setTodayDate();
+            loadPartyData();
+            fetchLastNumbers();
+            initializeMeterTable();
+            if (typeof setupEnterKeyNavigation === 'function') setupEnterKeyNavigation();
+        }
+
+        function setTodayDate() {
+            const dateInput = document.getElementById('challanDate');
+            if (dateInput) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+            }
+        }
+
+        async function fetchLastNumbers() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/bills/last-numbers?form=${FORM_NAME}`);
+                const data = await response.json();
+                if (data.success) {
+                    lastBillNumber = data.lastBillNumber;
+                    lastChallanNumber = data.lastChallanNumber;
+                    updateFormFieldsWithNumbers();
+                }
+            } catch (err) {
+                console.error('Error fetching last numbers:', err);
+            }
+        }
+
+        function updateFormFieldsWithNumbers() {
+            const billInput = document.getElementById('billNo');
+            const challanInput = document.getElementById('challanNo');
+            if (billInput && !billInput.value) billInput.value = lastBillNumber + 1;
+            if (challanInput && !challanInput.value) challanInput.value = lastChallanNumber + 1;
+        }
+
+        // =============== NAVIGATION & UI ===============
+        function switchTab(activeBtnId, activeFormId) {
+            const sections = ['bill-form', 'meter-form', 'old-bills-tab', 'summary'];
+            sections.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+            const targetForm = document.getElementById(activeFormId);
+            if (targetForm) targetForm.style.display = 'block';
+
+            const targetBtn = document.getElementById(activeBtnId);
+            if (targetBtn) targetBtn.classList.add('active');
+        }
+
+        function showBillForm() { switchTab('bill-btn', 'bill-form'); }
+        function showMeterForm() { switchTab('meter-btn', 'meter-form'); }
+        function showOldBillsTab() { switchTab('old-bills-btn', 'old-bills-tab'); loadOldBills(); }
+        function goToHomePage() { window.location.href = '../index.html'; }
+
+        function setupEnterKeyNavigation() {
+            const form = document.getElementById('billChallanForm');
+            if (!form) return;
+            const inputs = Array.from(form.querySelectorAll('input, textarea, select, button:not([type="reset"])'));
+            inputs.forEach((input, index) => {
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                        e.preventDefault();
+                        const nextInput = inputs[index + 1];
+                        if (nextInput) { nextInput.focus(); if (nextInput.select) nextInput.select(); }
+                        else { showMeterForm(); }
+                    }
+                });
+            });
+        }
+
+        function showLoading(text = 'Processing...', subtext = '') {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingSubtext').textContent = subtext;
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        function setButtonLoading(button, loading = true) {
+            if (loading) {
+                button.dataset.originalText = button.textContent;
+                button.textContent = '⏳ Processing...';
+                button.disabled = true;
+            } else {
+                button.textContent = button.dataset.originalText || 'Submit';
+                button.disabled = false;
+            }
+        }
+
+        // =============== DATA LOADERS ===============
+        async function loadPartyData() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/parties?form=${FORM_NAME}`);
+                const data = await response.json();
+                if (data.success && data.parties) {
+                    partyDatabase = data.parties;
+                    const datalist = document.getElementById('partyList');
+                    if (datalist) {
+                        datalist.innerHTML = partyDatabase.map(p => `<option value="${p.name}">`).join('');
+                    }
+                }
+                isPartyDataLoaded = true;
+            } catch (error) {
+                console.error('Error loading party data:', error);
+                isPartyDataLoaded = true;
+            }
+        }
+
+        function handlePartySelect(name) {
+            if (!name) return;
+            const searchName = name.trim().toLowerCase();
+            const party = partyDatabase.find(p => p.name.trim().toLowerCase() === searchName);
+            if (party) {
+                const addressEl = document.getElementById('partyAddress');
+                const gstEl = document.getElementById('gstNo');
+                const brokerEl = document.getElementById('broker');
+                
+                if (addressEl) addressEl.value = party.address || '';
+                if (gstEl) gstEl.value = party.gst || '';
+                if (brokerEl) brokerEl.value = party.broker || '';
+                
+                console.log('✅ Party details auto-filled for:', name);
+            }
+        }
+
+        async function loadOldBills() {
+            const list = document.getElementById('oldBillsList');
+            const loading = document.getElementById('oldBillsLoading');
+            const empty = document.getElementById('oldBillsEmpty');
+            loading.style.display = 'block'; list.style.display = 'none'; empty.style.display = 'none';
+            try {
+                const response = await fetch(`${API_BASE_URL}/bills?form=${FORM_NAME}`);
+                const data = await response.json();
+                if (data.success && data.bills) {
+                    allBillsData = data.bills;
+                    if (allBillsData.length === 0) { loading.style.display = 'none'; empty.style.display = 'block'; }
+                    else { displayOldBills(allBillsData); }
+                }
+            } catch (error) {
+                console.error('Error loading bills:', error);
+                loading.style.display = 'none'; empty.style.display = 'block';
+            }
+        }
+
+        function displayOldBills(bills) {
+            const listContainer = document.getElementById('oldBillsList');
+            // Sort by challanDate descending
+            bills.sort((a, b) => new Date(b.challanDate || 0) - new Date(a.challanDate || 0));
+            
+            let html = '<div style="display: grid; gap: 15px;">';
+            bills.forEach((bill, index) => {
+                const bgColor = index % 2 === 0 ? '#ffffff' : '#f8f9fa';
+                html += `
+                    <div class="bill-card" style="background: ${bgColor}; padding: 15px; border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); transition: transform 0.2s ease;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <h3 style="color: #1976D2; margin-bottom: 8px; font-size: 1.05rem; font-weight: 600;">
+                                    Bill #${bill.billNo || 'N/A'} | Challan #${bill.challanNo || 'N/A'}
+                                </h3>
+                                <div style="color: #666; font-size: 0.875rem;">
+                                    <strong>Date:</strong> ${bill.challanDate || 'N/A'} | <strong>Party:</strong> ${bill.partyName || 'N/A'}
+                                </div>
+                                <div style="color: #888; font-size: 0.8rem; margin-top: 4px;">
+                                    Lot: ${bill.lotNo || 'N/A'} | Quality: ${bill.quality || 'N/A'}
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button onclick="window.open('../bill-challan/${FORM_NAME}/challan.html?id=${bill._id}', '_blank')" 
+                                    style="padding: 8px 12px; background: #1976D2; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; box-shadow: 0 2px 4px rgba(25,118,210,0.2);">Challan</button>
+                                <button onclick="window.open('../bill-challan/${FORM_NAME}/bill.html?id=${bill._id}', '_blank')" 
+                                    style="padding: 8px 12px; background: #388E3C; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; box-shadow: 0 2px 4px rgba(56,142,60,0.2);">Bill</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            html += '</div>';
+            listContainer.innerHTML = html;
+            document.getElementById('oldBillsLoading').style.display = 'none';
+            listContainer.style.display = 'block';
+        }
+
+        // Filter old bills based on search
+        function filterOldBills() {
+            const searchText = document.getElementById('searchBill').value.toLowerCase().trim();
+
+            if (!searchText) {
+                displayOldBills(allBillsData);
+                return;
+            }
+
+            const filteredBills = allBillsData.filter(bill => {
+                return (
+                    (bill.billNo && String(bill.billNo).toLowerCase().includes(searchText)) ||
+                    (bill.challanNo && String(bill.challanNo).toLowerCase().includes(searchText)) ||
+                    (bill.partyName && bill.partyName.toLowerCase().includes(searchText)) ||
+                    (bill.lotNo && bill.lotNo.toLowerCase().includes(searchText)) ||
+                    (bill.quality && bill.quality.toLowerCase().includes(searchText))
+                );
+            });
+            displayOldBills(filteredBills);
+        }
+
+        function openUgaraniManagement() {
+            const formType = window.location.pathname.split('/').pop().replace('.html', '');
+            window.location.href = `/ugarani/${formType}.html`;
+        }
+
+
+        // =============== METER TABLE LOGIC ===============
+        function initializeMeterTable() {
+            const grid = document.getElementById('meterGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            for (let col = 0; col < 6; col++) {
+                const column = document.createElement('div');
+                column.className = 'meter-column';
+                column.innerHTML = '<div class="meter-column-header"><div>No</div><div>Meters</div></div>';
+                for (let row = 0; row < 12; row++) {
+                    const pieceNo = col * 12 + row + 1;
+                    const meterRow = document.createElement('div');
+                    meterRow.className = 'meter-row';
+                    
+                    const numberDiv = document.createElement('div');
+                    numberDiv.className = 'meter-number';
+                    numberDiv.textContent = pieceNo;
+                    
+                    const inputDiv = document.createElement('div');
+                    inputDiv.className = 'meter-input-cell';
+                    
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.step = '0.01';
+                    input.id = `meter${pieceNo}`;
+                    input.oninput = () => { updateProgress(); updateColumnTotal(col); };
+                    
+                    // Add Enter key navigation
+                    input.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            navigateToNextMeterInput(pieceNo);
+                        }
+                    });
+                    
+                    inputDiv.appendChild(input);
+                    meterRow.appendChild(numberDiv);
+                    meterRow.appendChild(inputDiv);
+                    column.appendChild(meterRow);
+                }
+                const totalDiv = document.createElement('div');
+                totalDiv.className = 'column-total';
+                totalDiv.id = `columnTotal${col}`;
+                totalDiv.textContent = '0.00';
+                column.appendChild(totalDiv);
+                grid.appendChild(column);
+            }
+        }
+
+        function updateColumnTotal(col) {
+            let total = 0;
+            for (let row = 0; row < 12; row++) {
+                total += parseFloat(document.getElementById(`meter${col * 12 + row + 1}`).value) || 0;
+            }
+            document.getElementById(`columnTotal${col}`).textContent = total.toFixed(2);
+        }
+
+        function updateProgress() {
+            let total = 0, count = 0;
+            for (let i = 1; i <= 72; i++) {
+                const val = parseFloat(document.getElementById(`meter${i}`).value) || 0;
+                if (val > 0) { total += val; count++; }
+            }
+            document.getElementById('progressText').textContent = `${count} out of 72 pieces filled`;
+            const section = document.getElementById('grandTotalSection');
+            if (count > 0) {
+                section.style.display = 'block';
+                document.getElementById('totalTakaCount').textContent = count;
+                document.getElementById('grandTotalMeter').textContent = total.toFixed(2);
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        function navigateToNextMeterInput(currentPieceNumber) {
+            const nextPieceNumber = currentPieceNumber + 1;
+            if (nextPieceNumber <= 72) {
+                const nextInput = document.getElementById(`meter${nextPieceNumber}`);
+                if (nextInput) {
+                    nextInput.focus();
+                    if (nextInput.select) nextInput.select();
+                    setTimeout(() => {
+                        nextInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                }
+            }
+        }
+
+        function clearAllMeters(skipConfirm = false) {
+            if (!skipConfirm && !confirm('Clear all entries?')) return;
+            for (let i = 1; i <= 72; i++) document.getElementById(`meter${i}`).value = '';
+            for (let i = 0; i < 6; i++) document.getElementById(`columnTotal${i}`).textContent = '0.00';
+            updateProgress();
+        }
+
+        function sortMeterValues(dir) {
+            let vals = [];
+            for (let i = 1; i <= 72; i++) {
+                const v = parseFloat(document.getElementById(`meter${i}`).value);
+                if (v > 0) vals.push(v);
+            }
+            vals.sort((a, b) => dir === 'asc' ? a - b : b - a);
+            for (let i = 1; i <= 72; i++) document.getElementById(`meter${i}`).value = vals[i - 1] || '';
+            for (let i = 0; i < 6; i++) updateColumnTotal(i);
+            updateProgress();
+        }
+
+        // =============== DATA SAVING ===============
+        async function saveCompleteData() {
+            if (isProcessing) return;
+            const partyName = document.getElementById('partyName').value;
+            if (!partyName) { alert('Please select a party'); return; }
+
+            isProcessing = true;
+            showLoading('💾 Saving...', 'Please wait');
+            const btn = document.querySelector('button[onclick="saveCompleteData()"]');
+            setButtonLoading(btn, true);
+
+            const meters = [];
+            for (let i = 1; i <= 72; i++) meters.push(parseFloat(document.getElementById(`meter${i}`).value) || 0);
+
+            let dateValue = document.getElementById('challanDate').value;
+            if (dateValue.includes('-')) {
+                const [y, m, d] = dateValue.split('-');
+                dateValue = `${d}/${m}/${y}`;
+            }
+
+            const payload = {
+                form: FORM_NAME,
+                party_name: partyName,
+                party_address: document.getElementById('partyAddress').value,
+                date: dateValue,
+                bill_no: document.getElementById('billNo').value,
+                challan_no: document.getElementById('challanNo').value,
+                quality: document.getElementById('quality').value,
+                gstin: document.getElementById('gstNo').value,
+                rate: document.getElementById('rate').value,
+                broker: document.getElementById('broker').value,
+                lot_no: document.getElementById('lotNo').value,
+                payment_days: document.getElementById('paymentDay').value,
+                meters: meters,
+                total_taka: meters.filter(m => m > 0).length.toString(),
+                total_meters: meters.reduce((a, b) => a + b, 0).toFixed(2)
+            };
+
+            try {
+                const res = await fetch('/api/challan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    const id = result.id || (result.challan ? result.challan._id : null);
+                    document.getElementById('successModalMessage').innerHTML = `Bill: ${payload.bill_no}<br>Challan: ${payload.challan_no}`;
+                    document.getElementById('btnShowBill').onclick = () => window.open(`../bill-challan/${FORM_NAME}/bill.html?id=${id}`, '_blank');
+                    document.getElementById('btnShowChallan').onclick = () => window.open(`../bill-challan/${FORM_NAME}/challan.html?id=${id}`, '_blank');
+                    document.getElementById('successModal').style.display = 'flex';
+                    clearAllMeters(true);
+                    fetchLastNumbers();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (e) {
+                alert('Connection error');
+            } finally {
+                hideLoading();
+                setButtonLoading(btn, false);
+                isProcessing = false;
+            }
+        }
+
+        // =============== AI PROCESSING ===============
+        let uploadedImageData = null;
+        function handleMeterImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                uploadedImageData = ev.target.result;
+                document.getElementById('imagePreview').src = uploadedImageData;
+                document.getElementById('imagePreviewContainer').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function processImageWithGemini() {
+            if (!uploadedImageData) return alert('Upload image first');
+            if (!GEMINI_API_KEY || GEMINI_API_KEY === 'YOUR_GEMINI_API_KEY_HERE') return alert('API Key missing');
+
+            document.getElementById('aiProcessingStatus').style.display = 'block';
+            try {
+                const base64Data = uploadedImageData.split(',')[1];
+                const prompt = `Extract meter readings (piece_no, meter) and party details (party_name, party_address, lot_no, date, quality, rate, challan_no, bill_no, gst_no, broker) in JSON format from this image.`;
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_PRIMARY_MODEL}:generateContent?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: base64Data } }] }]
+                    })
+                });
+                const data = await res.json();
+                const text = data.candidates[0].content.parts[0].text;
+                const json = JSON.parse(text.match(/\{[\s\S]*\}/)[0]);
+
+                if (json.readings) {
+                    json.readings.forEach(r => {
+                        const input = document.getElementById(`meter${r.piece_no}`);
+                        if (input) input.value = parseFloat(r.meter).toFixed(2);
+                    });
+                    for (let i = 0; i < 6; i++) updateColumnTotal(i);
+                    updateProgress();
+                }
+                if (json.party_details) {
+                    if (confirm('AI found party details. Fill them?')) {
+                        const d = json.party_details;
+                        const map = { party_name: 'partyName', party_address: 'partyAddress', lot_no: 'lotNo', date: 'challanDate', quality: 'quality', rate: 'rate', challan_no: 'challanNo', bill_no: 'billNo', gst_no: 'gstNo', broker: 'broker' };
+                        Object.entries(map).forEach(([pk, id]) => { if (d[pk]) document.getElementById(id).value = d[pk]; });
+                        showBillForm();
+                    }
+                }
+            } catch (err) {
+                alert('AI processing failed');
+            } finally {
+                document.getElementById('aiProcessingStatus').style.display = 'none';
+            }
+        }
+    </script>
+
+    <!-- Success Modal -->
+    <div id="successModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;">
+        <div
+            style="background: white; padding: 2rem; border-radius: 12px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15);">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">✅</div>
+            <h3 style="margin: 0 0 1rem 0; color: #1f2937; font-size: 1.5rem;">Data Saved Successfully!</h3>
+            <p style="color: #4b5563; margin-bottom: 1.5rem;" id="successModalMessage">Bill No: XXX<br>Challan No: YYY
+            </p>
+
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-bottom: 1rem;">
+                <button id="btnShowBill"
+                    style="padding: 0.75rem 1.5rem; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; flex: 1; transition: opacity 0.2s;"
+                    onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">📄 Show Bill</button>
+                <button id="btnShowChallan"
+                    style="padding: 0.75rem 1.5rem; background: #10b981; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; flex: 1; transition: opacity 0.2s;"
+                    onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">📝 Show Challan</button>
+            </div>
+
+            <button onclick="document.getElementById('successModal').style.display='none'"
+                style="padding: 0.5rem 1rem; background: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; font-weight: 500; width: 100%; transition: background 0.2s;"
+                onmouseover="this.style.background='#e5e7eb'"
+                onmouseout="this.style.background='#f3f4f6'">Close</button>
+        </div>
+    </div>
+</body>
+
+
+</html>

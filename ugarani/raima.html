@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ugarani Management - Pending Payments</title>
+    <style>
+        :root {
+            --primary: #2196F3;
+            --secondary: #64B5F6;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --error: #F44336;
+            --background: #FFFFFF;
+            --text: #333333;
+            --border: #93acc5;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        header {
+            background: var(--primary);
+            padding: 1.5rem;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 8px var(--shadow);
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.2em;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 12px var(--shadow);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .summary-card h3 {
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-card .amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .summary-card.overdue .amount {
+            color: var(--error);
+        }
+
+        .summary-card.pending .amount {
+            color: var(--warning);
+        }
+
+        .controls {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: 0 2px 8px var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.6rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1976D2;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #388E3C;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #F57C00;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--error);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-info {
+            background: #17A2B8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary.active {
+            background: #1565C0 !important;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.3);
+        }
+
+        .btn-info.active {
+            background: #0d5d6d !important;
+            box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.3);
+        }
+
+        .ugarani-table {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 12px var(--shadow);
+            overflow: hidden;
+        }
+
+        .table-header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h2 {
+            font-size: 1.3rem;
+            font-weight: 500;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-overdue {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .no-data h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        /* Ugarani List Styles */
+        .ugarani-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px var(--shadow);
+            overflow: hidden;
+        }
+
+        .ugarani-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .ugarani-header:hover {
+            background: #e9ecef;
+        }
+
+        .ugarani-header.expanded {
+            background: var(--primary);
+            color: white;
+        }
+
+        .ugarani-basic-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex: 1;
+        }
+
+        .ugarani-party-info {
+            flex: 1;
+        }
+
+        .ugarani-party-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .ugarani-bill-no {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .ugarani-header.expanded .ugarani-bill-no {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .ugarani-amount {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-right: 1rem;
+        }
+
+        .ugarani-header.expanded .ugarani-amount {
+            color: white;
+        }
+
+        .ugarani-expand-icon {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .ugarani-expand-icon.expanded {
+            transform: rotate(180deg);
+        }
+
+        .ugarani-details {
+            display: none;
+            padding: 1.5rem;
+            background: white;
+        }
+
+        .ugarani-details.expanded {
+            display: block;
+        }
+
+        .ugarani-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .ugarani-detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ugarani-detail-label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.2rem;
+        }
+
+        .ugarani-detail-value {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .ugarani-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            padding-top: 1rem;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            background: var(--primary);
+            color: white;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .close {
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            opacity: 0.7;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .payment-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .payment-info h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--primary);
+        }
+
+        .payment-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .payment-info-item {
+            font-size: 0.9rem;
+        }
+
+        .payment-info-item strong {
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.5rem;
+            }
+
+            header h1 {
+                font-size: 1.5em;
+            }
+
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .summary-card {
+                padding: 1rem;
+            }
+
+            .summary-card .amount {
+                font-size: 1.5rem;
+            }
+
+            .controls {
+                padding: 1rem;
+            }
+
+            .controls-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .table-container {
+                font-size: 0.85rem;
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 800px;
+            }
+
+            th, td {
+                padding: 0.4rem 0.3rem;
+                font-size: 0.8rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 0.3rem;
+            }
+
+            .btn-small {
+                padding: 0.3rem 0.6rem;
+                font-size: 0.75rem;
+            }
+
+            .table-header {
+                padding: 0.75rem;
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+
+            .table-header h2 {
+                font-size: 1.1rem;
+            }
+
+            /* Mobile-specific table styling */
+            .mobile-card {
+                display: none;
+                background: white;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                margin-bottom: 1rem;
+                padding: 1rem;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+            .mobile-card-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 0.75rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 1px solid #eee;
+            }
+
+            .mobile-card-title {
+                font-weight: bold;
+                color: var(--primary);
+            }
+
+            .mobile-card-amount {
+                font-weight: bold;
+                font-size: 1.1rem;
+                color: var(--text);
+            }
+
+            .mobile-card-details {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.5rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .mobile-card-detail {
+                font-size: 0.85rem;
+            }
+
+            .mobile-card-detail strong {
+                color: #666;
+                display: block;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .mobile-card-actions {
+                display: flex;
+                gap: 0.5rem;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .mobile-card-details {
+                grid-template-columns: 1fr;
+            }
+
+            /* Show mobile cards instead of table on very small screens */
+            .table-container table {
+                display: none;
+            }
+
+            .mobile-card {
+                display: block;
+            }
+        }
+
+        /* 🔄 Loading States for Ugarani Actions */
+        .btn-loading {
+            position: relative;
+            pointer-events: none;
+            opacity: 0.7;
+            cursor: not-allowed !important;
+        }
+
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 12px;
+            height: 12px;
+            margin: -6px 0 0 -6px;
+            border: 2px solid transparent;
+            border-top: 2px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            display: none;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            min-width: 300px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        .loading-text {
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .loading-subtext {
+            color: #666;
+            font-size: 14px;
+            margin-top: 0.5rem;
+        }
+
+        /* Interest Notice Styling */
+        .interest-notice {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(255, 193, 7, 0.2);
+        }
+
+        .interest-notice h4 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .interest-notice p {
+            color: #856404;
+            margin: 0;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>📋 Ugarani Management</h1>
+                    <p>Pending Payments & Receivables Tracking</p>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button onclick="window.location.href='../meter-entry/raima.html'" style="background: #3498db; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: all 0.3s ease;">
+                        ⬅️ Back to Meter Entry
+                    </button>
+                    <button onclick="logoutOffice()" style="background: #e74c3c; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: all 0.3s ease;">
+                        🚪 Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Interest Notice -->
+        <div class="interest-notice">
+            <h4>⚠️ Important Payment Notice</h4>
+            <p>Interest at 1.5% per month will be charged after due date of the bill.</p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="summary-card pending">
+                <h3>Total Pending</h3>
+                <div class="amount" id="totalPending">₹0</div>
+            </div>
+            <div class="summary-card overdue">
+                <h3>Overdue Amount</h3>
+                <div class="amount" id="overdueAmount">₹0</div>
+            </div>
+            <div class="summary-card">
+                <h3>Total Bills</h3>
+                <div class="amount" id="totalBills">0</div>
+            </div>
+            <div class="summary-card">
+                <h3>Paid This Month</h3>
+                <div class="amount" id="paidThisMonth">₹0</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="controls-grid">
+                <div class="form-group">
+                    <label for="searchParty">Search Party:</label>
+                    <input type="text" id="searchParty" placeholder="Enter party name...">
+                </div>
+                <div class="form-group">
+                    <label for="filterStatus">Filter Status:</label>
+                    <select id="filterStatus">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="overdue">Overdue</option>
+                        <option value="paid">Paid</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dateFrom">From Date:</label>
+                    <input type="date" id="dateFrom">
+                </div>
+                <div class="form-group">
+                    <label for="dateTo">To Date:</label>
+                    <input type="date" id="dateTo">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-primary" onclick="applyFilters()">🔍 Filter</button>
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-secondary" onclick="refreshData()">🔄 Refresh</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ugarani Table -->
+        <div class="ugarani-table">
+            <div class="table-header">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <h2>Pending Payments</h2>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; color: white; font-size: 0.9rem;">
+                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll()" style="transform: scale(1.2);">
+                        Select All
+                    </label>
+                </div>
+                <div>
+                    <button class="btn btn-success btn-small" onclick="markSelectedAsPaid()">✅ Mark Selected as Paid</button>
+                    <button class="btn btn-danger btn-small" onclick="deleteSelectedBills()">🗑️ Delete Selected</button>
+                    <button class="btn btn-info btn-small" onclick="cleanupDuplicates()">🧹 Clean Duplicates</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <div id="loadingMessage" class="loading" style="display: none;">
+                </div>
+                <div id="noDataMessage" class="no-data" style="display: none;">
+                    <h3>📝 No Ugarani Data Found</h3>
+                    <p>No bills are currently in the system.</p>
+                    <p>Create bills using your data entry forms to see them here.</p>
+                    <div style="margin-top: 1rem;">
+                        <button class="btn btn-primary" onclick="loadUgaraniData()">🔄 Refresh Data</button>
+
+                    </div>
+                </div>
+                <div id="ugaraniList" style="display: none;">
+                    <!-- Ugarani entries will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <div class="loading-text" id="loadingText">Processing...</div>
+            <div class="loading-subtext" id="loadingSubtext">Please wait</div>
+        </div>
+    </div>
+
+    <!-- Payment Form Modal -->
+    <div id="paymentModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💰 Mark Payment as Paid</h2>
+                <span class="close" onclick="closePaymentModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="paymentBillInfo" class="payment-info">
+                    <!-- Bill info will be populated here -->
+                </div>
+
+                <form id="paymentForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bankName">Bank Name:</label>
+                            <input type="text" id="bankName" name="bankName" placeholder="Enter bank name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="chequeNo">Cheque No:</label>
+                            <input type="text" id="chequeNo" name="chequeNo" placeholder="Enter cheque number">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paymentReceivedDate">Payment Received Date:</label>
+                            <input type="date" id="paymentReceivedDate" name="paymentReceivedDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="totalReceivedAmount">Total Received Amount:</label>
+                            <input type="number" id="totalReceivedAmount" name="totalReceivedAmount" step="0.01" placeholder="Enter received amount" required>
+                        </div>
+                    </div>
+
+                    <div class="form-actions" id="paymentFormActions">
+                        <button type="button" class="btn btn-success" onclick="submitPayment(false)">💰 Mark as Paid (with Details)</button>
+                        <button type="button" class="btn btn-warning" onclick="submitPayment(true)">⚡ Skip Cheque Details</button>
+                        <button type="button" class="btn btn-secondary" onclick="closePaymentModal()">❌ Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Details Modal -->
+    <div id="detailsModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 900px; max-height: 80vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h2>📋 Bill Details</h2>
+                <span class="close" onclick="closeDetailsModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 2px solid #e0e0e0; padding-bottom: 1rem;">
+                    <button type="button" class="btn btn-primary" onclick="showPaymentDetailsTab()" id="paymentTabBtn" style="display: none;">💳 See Payment Details</button>
+                    <button type="button" class="btn btn-info" onclick="showBillTab()">📄 Show Bill</button>
+                    <button type="button" class="btn btn-info" onclick="showChallanTab()">🧾 Show Challan</button>
+                </div>
+
+                <!-- Payment Details Tab -->
+                <div id="paymentDetailsTab" style="display: none;">
+                    <h3>💳 Payment Details</h3>
+                    <div id="paymentDetailsContent" class="payment-info"></div>
+                </div>
+
+                <!-- Bill Tab -->
+                <div id="billTab" style="display: none;">
+                    <h3>📄 Bill</h3>
+                    <div id="billContent" style="border: 1px solid #ddd; padding: 2rem; background: white; font-family: 'Courier New', monospace;"></div>
+                </div>
+
+                <!-- Challan Tab -->
+                <div id="challanTab" style="display: none;">
+                    <h3>🧾 Challan</h3>
+                    <div id="challanContent" style="border: 1px solid #ddd; padding: 2rem; background: white; font-family: 'Courier New', monospace;"></div>
+                </div>
+
+                <div class="form-actions" style="margin-top: 2rem; border-top: 1px solid #e0e0e0; padding-top: 1rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeDetailsModal()">❌ Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 🔐 PASSWORD PROTECTION SYSTEM
+        const OFFICE_PASSWORD = 'abros@99131';
+        const SESSION_DURATION = 8 * 60 * 60 * 1000; // 8 hours
+
+        function checkAuthentication() {
+            const authData = JSON.parse(localStorage.getItem('officeAuth') || '{}');
+            const now = new Date().getTime();
+
+            // Check if already authenticated and session not expired
+            if (authData.authenticated && authData.timestamp && (now - authData.timestamp) < SESSION_DURATION) {
+                console.log('✅ User already authenticated');
+                return true;
+            }
+
+            // Clear expired session
+            if (authData.authenticated && (now - authData.timestamp) >= SESSION_DURATION) {
+                localStorage.removeItem('officeAuth');
+                console.log('⏰ Session expired, requiring re-authentication');
+            }
+
+            return false;
+        }
+
+        function promptForPassword() {
+            const password = prompt("🔐 Enter Office Password to Access Ugarani System:");
+
+            if (password === null) {
+                showAccessDenied("Password required to access this system");
+                return false;
+            }
+
+            if (password === OFFICE_PASSWORD) {
+                // Store authentication with timestamp
+                localStorage.setItem('officeAuth', JSON.stringify({
+                    authenticated: true,
+                    timestamp: new Date().getTime(),
+                    user: 'office_user'
+                }));
+                console.log('✅ Authentication successful');
+                return true;
+            } else {
+                alert("❌ Incorrect password! Access denied.");
+                showAccessDenied("Incorrect password entered");
+                return false;
+            }
+        }
+
+        function showAccessDenied(message) {
+            document.body.innerHTML = `
+                <div style="text-align: center; margin-top: 100px; font-family: Arial, sans-serif; background: #f5f5f5; height: 100vh; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 400px;">
+                        <h1 style="color: #e74c3c; margin-bottom: 1rem;">🔒 Access Denied</h1>
+                        <p style="color: #666; margin-bottom: 1rem;">${message}</p>
+                        <p style="color: #888; font-size: 0.9rem; margin-bottom: 1.5rem;">Only authorized users can access Ugarani system</p>
+                        <button onclick="location.reload()" style="padding: 12px 24px; background: #2196F3; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">
+                            🔄 Try Again
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkReferrer() {
+            const referrer = document.referrer;
+            console.log('🔍 Page referrer:', referrer);
+
+            // Check if user came from authorized business systems
+            const authorizedSources = [
+                'New Mahesh Enterprise.html',
+                'Nilesh Enterprise.html',
+                'Raima Fab.html',
+                'index.html'
+            ];
+
+            // Check if referrer contains any authorized source
+            for (let source of authorizedSources) {
+                if (referrer.includes(source)) {
+                    console.log('✅ User came from authorized source:', source);
+                    return true;
+                }
+            }
+
+            // Check if user came from same domain (any business system)
+            if (referrer && (referrer.includes(window.location.hostname) || referrer.includes('office-menagement.netlify.app'))) {
+                console.log('✅ User came from same domain');
+                return true;
+            }
+
+            console.log('⚠️ Direct access or external referrer detected');
+            return false;
+        }
+
+        function authenticateUser() {
+            // Check if user came from authorized business system
+            if (checkReferrer()) {
+                console.log('🔓 Access granted - user came from business system');
+                // Still check for existing session but don't prompt for password
+                const authData = JSON.parse(localStorage.getItem('officeAuth') || '{}');
+                if (authData.authenticated) {
+                    console.log('✅ Existing session found');
+                    return true;
+                }
+                // Create a temporary session for referrer-based access
+                localStorage.setItem('officeAuth', JSON.stringify({
+                    authenticated: true,
+                    timestamp: new Date().getTime(),
+                    user: 'business_system_user',
+                    source: 'referrer_access'
+                }));
+                console.log('✅ Temporary session created for business system access');
+                return true;
+            }
+
+            // Direct access - require authentication
+            console.log('🔐 Direct access detected - authentication required');
+            if (!checkAuthentication()) {
+                if (!promptForPassword()) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // 🔐 AUTHENTICATION CHECK - Run immediately when page loads
+        if (!authenticateUser()) {
+            // If authentication fails, stop script execution
+            throw new Error('Authentication required');
+        }
+
+        // Global variables
+        let ugaraniData = [];
+        let filteredData = [];
+        let isProcessing = false; // Prevent multiple simultaneous operations
+
+        // 🔄 Loading Management System
+        function showLoading(text = 'Processing...', subtext = 'Please wait while we process your request') {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingSubtext').textContent = subtext;
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function setButtonLoading(button, loading = true, originalText = null) {
+            if (loading) {
+                if (!button.dataset.originalText) {
+                    button.dataset.originalText = button.textContent;
+                }
+                button.textContent = '⏳ Processing...';
+                button.classList.add('btn-loading');
+                button.disabled = true;
+            } else {
+                button.textContent = button.dataset.originalText || originalText || 'Submit';
+                button.classList.remove('btn-loading');
+                button.disabled = false;
+                delete button.dataset.originalText;
+            }
+        }
+
+        function blockActionButtons(block = true) {
+            const actionButtons = document.querySelectorAll('.btn-success, .btn-danger, .btn-info');
+            actionButtons.forEach(btn => {
+                if (block) {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.6';
+                    btn.style.cursor = 'not-allowed';
+                } else {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'pointer';
+                }
+            });
+        }
+
+        // 🚪 Logout Function
+        function logoutOffice() {
+            localStorage.removeItem('officeAuth');
+            window.location.href = '../index.html';
+        }
+        
+        // MongoDB API Endpoints
+        const API_BASE_URL = '/api/ugarani'; // Same server, so relative path works
+        const FORM_TYPE = 'raima'; // This HTML is for raima form
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUgaraniData();
+            setupEventListeners();
+        });
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Search functionality
+            document.getElementById('searchParty').addEventListener('input', applyFilters);
+            document.getElementById('filterStatus').addEventListener('change', applyFilters);
+            document.getElementById('dateFrom').addEventListener('change', applyFilters);
+            document.getElementById('dateTo').addEventListener('change', applyFilters);
+        }
+        
+        // Load Ugarani data from MongoDB
+        async function loadUgaraniData() {
+            try {
+                showLoading(true);
+
+                console.log('🔄 Loading Ugarani data from MongoDB...');
+                
+                try {
+                    await loadFromMongoDB();
+
+                    if (ugaraniData.length === 0) {
+                        console.log('⚠️ No bills found in MongoDB');
+                    } else {
+                        console.log(`✅ Successfully loaded ${ugaraniData.length} records from MongoDB`);
+                    }
+                } catch (dbError) {
+                    console.error('❌ Failed to load from MongoDB:', dbError);
+                    ugaraniData = [];
+                    
+                    setTimeout(() => {
+                        alert(`⚠️ Connection Error\n\nFailed to load data from server.\n\nError: ${dbError.message}\n\nPlease check if the server is running.`);
+                    }, 1000);
+                }
+
+                console.log('📊 Data loaded successfully. ugaraniData length:', ugaraniData.length);
+                filteredData = [...ugaraniData];
+                console.log('📊 filteredData length:', filteredData.length);
+                updateSummaryCards();
+                renderTable();
+                hideLoading();
+
+            } catch (error) {
+                console.error('❌ Critical error loading Ugarani data:', error);
+                hideLoading();
+                alert('Failed to load Ugarani data: ' + error.message);
+            }
+        }
+
+        // Load data from MongoDB
+        async function loadFromMongoDB() {
+            return new Promise(async (resolve, reject) => {
+                try {
+                    console.log(`📡 Fetching bills for form: ${FORM_TYPE}`);
+                    
+                    const response = await fetch(`${API_BASE_URL}/bills?form=${FORM_TYPE}`);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        ugaraniData = result.data || [];
+                        console.log(`✅ Loaded ${ugaraniData.length} bills from MongoDB`);
+                        resolve();
+                    } else {
+                        throw new Error(result.message || 'Failed to load data from MongoDB');
+                    }
+                } catch (error) {
+                    console.error('❌ MongoDB fetch error:', error);
+                    reject(error);
+                }
+            });
+        }
+        
+        // Update summary cards
+        function updateSummaryCards() {
+            const totalPending = ugaraniData
+                .filter(item => item.status !== 'paid')
+                .reduce((sum, item) => sum + item.amount, 0);
+
+            const overdueAmount = ugaraniData
+                .filter(item => item.status === 'overdue')
+                .reduce((sum, item) => sum + item.amount, 0);
+
+            const totalBills = ugaraniData.length;
+
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const paidThisMonth = ugaraniData
+                .filter(item => {
+                    if (item.status !== 'paid' || !item.paidDate) return false;
+                    const paidDate = new Date(item.paidDate);
+                    return paidDate.getMonth() === currentMonth && paidDate.getFullYear() === currentYear;
+                })
+                .reduce((sum, item) => sum + item.amount, 0);
+
+            document.getElementById('totalPending').textContent = `₹${totalPending.toLocaleString()}`;
+            document.getElementById('overdueAmount').textContent = `₹${overdueAmount.toLocaleString()}`;
+            document.getElementById('totalBills').textContent = totalBills;
+            document.getElementById('paidThisMonth').textContent = `₹${paidThisMonth.toLocaleString()}`;
+        }
+
+        // Render Ugarani list with dropdown details
+        function renderTable() {
+            console.log('🎨 renderTable called with filteredData length:', filteredData.length);
+
+            const ugaraniList = document.getElementById('ugaraniList');
+            const noDataMessage = document.getElementById('noDataMessage');
+
+            if (!ugaraniList) {
+                console.error('❌ ugaraniList element not found!');
+                return;
+            }
+
+            if (!noDataMessage) {
+                console.error('❌ noDataMessage element not found!');
+                return;
+            }
+
+            if (filteredData.length === 0) {
+                console.log('📭 No data to display, showing no data message');
+                ugaraniList.style.display = 'none';
+                noDataMessage.style.display = 'block';
+                return;
+            }
+
+            console.log('📊 Displaying', filteredData.length, 'records');
+            ugaraniList.style.display = 'block';
+            noDataMessage.style.display = 'none';
+
+            ugaraniList.innerHTML = '';
+
+            filteredData.forEach(item => {
+                const statusClass = `status-${item.status}`;
+                const statusText = item.status.charAt(0).toUpperCase() + item.status.slice(1);
+
+                // Calculate display values
+                const totalMeters = item.totalMeters || 0;
+                const ratePerMeter = item.ratePerMeter || 0;
+
+                const ugaraniItem = document.createElement('div');
+                ugaraniItem.className = 'ugarani-item';
+                ugaraniItem.innerHTML = `
+                    <div class="ugarani-header" onclick="toggleUgaraniDetails('${item.id}')">
+                        <input type="checkbox" class="row-checkbox" data-id="${item.id}" onclick="event.stopPropagation()" style="margin-right: 1rem;">
+                        <div class="ugarani-basic-info">
+                            <div class="ugarani-party-info">
+                                <div class="ugarani-party-name">${item.partyName}</div>
+                                <div class="ugarani-bill-no">Bill: ${item.billNo} | ${formatDate(item.billDate)}</div>
+                            </div>
+                            <div class="ugarani-amount">₹${item.amount.toLocaleString()}</div>
+                            <span class="status-badge ${statusClass}" style="margin-right: 1rem;">${statusText}</span>
+                        </div>
+                        <div class="ugarani-expand-icon" id="expand-${item.id}">▼</div>
+                    </div>
+
+                    <div class="ugarani-details" id="details-${item.id}">
+                        <div class="ugarani-details-grid">
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">Bill Number</div>
+                                <div class="ugarani-detail-value">${item.billNo}</div>
+                            </div>
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">Challan Number</div>
+                                <div class="ugarani-detail-value">${item.challanNo || 'N/A'}</div>
+                            </div>
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">Total Meters</div>
+                                <div class="ugarani-detail-value">${totalMeters.toFixed(1)}m</div>
+                            </div>
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">Rate per Meter</div>
+                                <div class="ugarani-detail-value">₹${ratePerMeter}</div>
+                            </div>
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">Base Amount</div>
+                                <div class="ugarani-detail-value">₹${(item.baseAmount || 0).toLocaleString()}</div>
+                            </div>
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">GST (5%)</div>
+                                <div class="ugarani-detail-value">₹${(item.gstAmount || 0).toFixed(2)}</div>
+                            </div>
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">Final Amount</div>
+                                <div class="ugarani-detail-value"><strong>₹${item.amount.toLocaleString()}</strong></div>
+                            </div>
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">Bill Date</div>
+                                <div class="ugarani-detail-value">${formatDate(item.billDate)}</div>
+                            </div>
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">Due Date</div>
+                                <div class="ugarani-detail-value">${formatDate(item.dueDate)}</div>
+                            </div>
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">Quality</div>
+                                <div class="ugarani-detail-value">${item.quality || 'N/A'}</div>
+                            </div>
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">GST Number</div>
+                                <div class="ugarani-detail-value">${item.gstNo || 'N/A'}</div>
+                            </div>
+                            ${item.daysOverdue > 0 ? `
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">Days Overdue</div>
+                                <div class="ugarani-detail-value" style="color: var(--error);">${item.daysOverdue} days</div>
+                            </div>
+                            ` : ''}
+                            ${item.paidDate ? `
+                            <div class="ugarani-detail-item">
+                                <div class="ugarani-detail-label">Paid Date</div>
+                                <div class="ugarani-detail-value">${formatDate(item.paidDate)}</div>
+                            </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="ugarani-actions">
+                            ${item.status !== 'paid' ?
+                                `<button class="btn btn-success btn-small" onclick="openPaymentModal('${item.id}')">💰 Mark as Paid</button>` :
+                                `<button class="btn btn-secondary btn-small" onclick="viewFullDetails('${item.id}')">👁️ View Details</button>`
+                            }
+                            <button class="btn btn-danger btn-small" onclick="deleteBill('${item.id}')">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+
+                ugaraniList.appendChild(ugaraniItem);
+            });
+        }
+
+
+        // Apply filters
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchParty').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('filterStatus').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            console.log('🔍 Applying filters:', { searchTerm, statusFilter, dateFrom, dateTo });
+            console.log('📊 Total data items:', ugaraniData.length);
+
+            filteredData = ugaraniData.filter(item => {
+                // Search filter - search in party name, bill number, and challan number
+                if (searchTerm) {
+                    const partyMatch = item.partyName && item.partyName.toLowerCase().includes(searchTerm);
+                    const billMatch = item.billNo && item.billNo.toString().toLowerCase().includes(searchTerm);
+                    const challanMatch = item.challanNo && item.challanNo.toString().toLowerCase().includes(searchTerm);
+
+                    if (!partyMatch && !billMatch && !challanMatch) {
+                        return false;
+                    }
+                }
+
+                // Status filter
+                if (statusFilter !== 'all' && item.status !== statusFilter) {
+                    return false;
+                }
+
+                // Date range filter
+                if (dateFrom && item.billDate < dateFrom) {
+                    return false;
+                }
+
+                if (dateTo && item.billDate > dateTo) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            console.log('📊 Filtered data items:', filteredData.length);
+            renderTable();
+            updateSummaryCards();
+        }
+
+        // Toggle Ugarani details dropdown
+        function toggleUgaraniDetails(id) {
+            const detailsDiv = document.getElementById(`details-${id}`);
+            const expandIcon = document.getElementById(`expand-${id}`);
+            const header = detailsDiv.previousElementSibling;
+
+            const isExpanded = detailsDiv.classList.contains('expanded');
+
+            if (isExpanded) {
+                detailsDiv.classList.remove('expanded');
+                expandIcon.classList.remove('expanded');
+                header.classList.remove('expanded');
+            } else {
+                detailsDiv.classList.add('expanded');
+                expandIcon.classList.add('expanded');
+                header.classList.add('expanded');
+            }
+        }
+
+        // Open payment modal
+        let currentPaymentItem = null;
+        let isQueueProcessing = false;
+
+        function openPaymentModal(id, fromQueue = false) {
+            console.log(`🔄 openPaymentModal called with ID: ${id}, fromQueue: ${fromQueue}`);
+
+            const item = ugaraniData.find(item => item.id === id);
+            if (!item) {
+                console.error(`❌ Item with ID ${id} not found in ugaraniData`);
+                console.log('Available items:', ugaraniData.map(i => `${i.id}: ${i.partyName}`));
+                return;
+            }
+
+            console.log(`✅ Found item: ${item.partyName} (${item.billNo})`);
+            currentPaymentItem = item;
+            isQueueProcessing = fromQueue;
+
+            // Populate bill info
+            const billInfo = document.getElementById('paymentBillInfo');
+
+            const queueInfo = isQueueProcessing ?
+                `<div style="background: #e3f2fd; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; border-left: 4px solid #2196F3;">
+                    <strong>📋 Processing Queue: ${currentPaymentIndex + 1} of ${paymentQueue.length}</strong><br>
+                    <small>Processing payments one by one for proper record keeping</small>
+                </div>` : '';
+
+            billInfo.innerHTML = `
+                ${queueInfo}
+                <h3>Payment Details</h3>
+                <div class="payment-info-grid">
+                    <div class="payment-info-item"><strong>Party:</strong> ${item.partyName}</div>
+                    <div class="payment-info-item"><strong>Bill No:</strong> ${item.billNo}</div>
+                    <div class="payment-info-item"><strong>Base Amount:</strong> ₹${(item.baseAmount || 0).toLocaleString()}</div>
+                    <div class="payment-info-item"><strong>GST (5%):</strong> ₹${(item.gstAmount || 0).toFixed(2)}</div>
+                    <div class="payment-info-item"><strong>Final Amount:</strong> <strong>₹${item.amount.toLocaleString()}</strong></div>
+                    <div class="payment-info-item"><strong>Due Date:</strong> ${formatDate(item.dueDate)}</div>
+                </div>
+            `;
+
+            // Set default values
+            document.getElementById('paymentReceivedDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('totalReceivedAmount').value = item.amount;
+
+            // Clear other fields
+            document.getElementById('bankName').value = '';
+            document.getElementById('chequeNo').value = '';
+
+            // Update form actions based on queue processing
+            updateFormActions();
+
+            // Show modal
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        // Update form actions based on queue processing
+        function updateFormActions() {
+            const formActions = document.getElementById('paymentFormActions');
+
+            if (isQueueProcessing) {
+                // Add queue control buttons
+                formActions.innerHTML = `
+                    <button type="button" class="btn btn-success" onclick="submitPayment(false)">💰 Mark as Paid (with Details)</button>
+                    <button type="button" class="btn btn-warning" onclick="submitPayment(true)">⚡ Skip Cheque Details</button>
+                    <div style="margin: 0.5rem 0; border-top: 1px solid #ddd; padding-top: 0.5rem;">
+                        <small style="color: #666;">Queue Controls:</small><br>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="skipCurrentPayment()">⏭️ Skip This Payment</button>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="cancelPaymentQueue()">🛑 Cancel Queue</button>
+                    </div>
+                `;
+            } else {
+                // Normal single payment buttons
+                formActions.innerHTML = `
+                    <button type="button" class="btn btn-success" onclick="submitPayment(false)">💰 Mark as Paid (with Details)</button>
+                    <button type="button" class="btn btn-warning" onclick="submitPayment(true)">⚡ Skip Cheque Details</button>
+                    <button type="button" class="btn btn-secondary" onclick="closePaymentModal()">❌ Cancel</button>
+                `;
+            }
+        }
+
+        // Close payment modal
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+            currentPaymentItem = null;
+            isQueueProcessing = false;
+        }
+
+        // ==========================================
+        // VIEW DETAILS MODAL FUNCTIONS
+        // ==========================================
+        let currentDetailsItem = null;
+
+        function viewFullDetails(id) {
+            const item = ugaraniData.find(item => item.id === id);
+            if (!item) {
+                console.error(`Item with ID ${id} not found`);
+                return;
+            }
+
+            currentDetailsItem = item;
+
+            // Show/hide payment tab based on status
+            const paymentTabBtn = document.getElementById('paymentTabBtn');
+            if (item.status === 'paid' && item.paymentDetails) {
+                paymentTabBtn.style.display = 'inline-block';
+            } else {
+                paymentTabBtn.style.display = 'none';
+            }
+
+            // Show bill tab by default
+            showBillTab();
+
+            // Display the modal
+            document.getElementById('detailsModal').style.display = 'flex';
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('detailsModal').style.display = 'none';
+            currentDetailsItem = null;
+        }
+
+        function showPaymentDetailsTab() {
+            if (!currentDetailsItem || !currentDetailsItem.paymentDetails) {
+                alert('No payment details available');
+                return;
+            }
+
+            const pd = currentDetailsItem.paymentDetails;
+            const content = `
+                <div class="payment-info-grid">
+                    <div class="payment-info-item"><strong>Payment Status:</strong> ✅ PAID</div>
+                    <div class="payment-info-item"><strong>Payment Received Date:</strong> ${formatDate(pd.paymentReceivedDate)}</div>
+                    <div class="payment-info-item"><strong>Received Amount:</strong> ₹${(pd.receivedAmount || 0).toLocaleString()}</div>
+                    <div class="payment-info-item"><strong>Bank Name:</strong> ${pd.bankName || 'N/A'}</div>
+                    <div class="payment-info-item"><strong>Cheque No:</strong> ${pd.chequeNo || 'N/A (Cheque details skipped)'}</div>
+                </div>
+            `;
+
+            document.getElementById('paymentDetailsContent').innerHTML = content;
+            hideAllTabs();
+            document.getElementById('paymentDetailsTab').style.display = 'block';
+            updateTabButtonStates('payment');
+        }
+
+        function showBillTab() {
+            if (!currentDetailsItem) return;
+
+            const item = currentDetailsItem;
+            const billId = item.id || item._id;
+            
+            // Use the same method as Download Old Bills - load from actual bill.html template
+            const iframeHTML = `
+                <iframe 
+                    src="../bill-challan/raima/bill.html?id=${billId}" 
+                    style="width: 100%; height: 600px; border: none; border-radius: 4px;"
+                    onload="this.contentWindow.document.querySelector('.print-btn-container').style.display='none';"
+                ></iframe>
+            `;
+
+            document.getElementById('billContent').innerHTML = iframeHTML;
+            hideAllTabs();
+            document.getElementById('billTab').style.display = 'block';
+            updateTabButtonStates('bill');
+        }
+
+        function showChallanTab() {
+            if (!currentDetailsItem) return;
+
+            const item = currentDetailsItem;
+            const billId = item.id || item._id;
+            
+            // Use the same method as Download Old Bills - load from actual Challan.html template
+            const iframeHTML = `
+                <iframe 
+                    src="../bill-challan/raima/Challan.html?id=${billId}" 
+                    style="width: 100%; height: 600px; border: none; border-radius: 4px;"
+                    onload="this.contentWindow.document.querySelector('#print-btn').style.display='none'; this.contentWindow.document.querySelector('#api-panel').style.display='none';"
+                ></iframe>
+            `;
+
+            document.getElementById('challanContent').innerHTML = iframeHTML;
+            hideAllTabs();
+            document.getElementById('challanTab').style.display = 'block';
+            updateTabButtonStates('challan');
+        }
+
+        function hideAllTabs() {
+            document.getElementById('paymentDetailsTab').style.display = 'none';
+            document.getElementById('billTab').style.display = 'none';
+            document.getElementById('challanTab').style.display = 'none';
+        }
+
+        function updateTabButtonStates(activeTab) {
+            const paymentBtn = document.getElementById('paymentTabBtn');
+            const billButtons = Array.from(document.querySelectorAll('button')).filter(btn => btn.textContent.includes('Show Bill'));
+            const challanButtons = Array.from(document.querySelectorAll('button')).filter(btn => btn.textContent.includes('Show Challan'));
+
+            // Remove active class from all tab buttons
+            if (paymentBtn) paymentBtn.classList.remove('active');
+            billButtons.forEach(btn => btn.classList.remove('active'));
+            challanButtons.forEach(btn => btn.classList.remove('active'));
+
+            // Add active class to the current tab button
+            if (activeTab === 'payment' && paymentBtn) {
+                paymentBtn.classList.add('active');
+            } else if (activeTab === 'bill') {
+                billButtons.forEach(btn => btn.classList.add('active'));
+            } else if (activeTab === 'challan') {
+                challanButtons.forEach(btn => btn.classList.add('active'));
+            }
+        }
+
+        // Submit payment
+        async function submitPayment(skipChequeDetails) {
+            if (!currentPaymentItem) return;
+
+            const form = document.getElementById('paymentForm');
+            const formData = new FormData(form);
+
+            const paymentData = {
+                paymentReceivedDate: formData.get('paymentReceivedDate'),
+                totalReceivedAmount: parseFloat(formData.get('totalReceivedAmount')),
+                bankName: skipChequeDetails ? '' : formData.get('bankName'),
+                chequeNo: skipChequeDetails ? '' : formData.get('chequeNo'),
+                skipChequeDetails: skipChequeDetails
+            };
+
+            // Validate required fields
+            if (!paymentData.paymentReceivedDate || !paymentData.totalReceivedAmount) {
+                alert('❌ Please fill in Payment Received Date and Total Received Amount');
+                return;
+            }
+
+            if (!skipChequeDetails && (!paymentData.bankName || !paymentData.chequeNo)) {
+                alert('❌ Please fill in Bank Name and Cheque No, or use "Skip Cheque Details"');
+                return;
+            }
+
+            try {
+                console.log(`💰 Sending payment to MongoDB:`, paymentData);
+                
+                // Send update to MongoDB
+                const response = await fetch(`${API_BASE_URL}/payment`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        billId: currentPaymentItem.id,
+                        paymentDetails: paymentData
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error(result.message || 'Failed to record payment');
+                }
+
+                console.log(`✅ Payment recorded successfully`);
+
+                // Save data before clearing currentPaymentItem
+                const paidPartyName = currentPaymentItem.partyName;
+                const paidAmount = paymentData.totalReceivedAmount;
+                const paidDate = paymentData.paymentReceivedDate;
+                const paidBankName = paymentData.bankName;
+                const paidChequeNo = paymentData.chequeNo;
+
+                // Update local data
+                currentPaymentItem.status = 'paid';
+                currentPaymentItem.paidDate = paymentData.paymentReceivedDate;
+                currentPaymentItem.daysOverdue = 0;
+                currentPaymentItem.paymentDetails = paymentData;
+
+                if (isQueueProcessing) {
+                    // Move to next payment in queue
+                    currentPaymentIndex++;
+                    closePaymentModal();
+
+                    // Show brief success message
+                    const successMessage = `✅ Payment processed for ${paidPartyName}!\nAmount: ₹${paidAmount.toLocaleString()}`;
+
+                    // Show success and move to next
+                    setTimeout(() => {
+                        alert(successMessage);
+                        processNextPayment();
+                    }, 500);
+                } else {
+                    // Single payment - close modal and refresh display
+                    closePaymentModal();
+                    applyFilters();
+
+                    const successMessage = skipChequeDetails ?
+                        `✅ Payment marked as PAID!\n\nParty: ${paidPartyName}\nAmount: ₹${paidAmount.toLocaleString()}\nDate: ${formatDate(paidDate)}\n\n(Cheque details skipped)` :
+                        `✅ Payment marked as PAID!\n\nParty: ${paidPartyName}\nAmount: ₹${paidAmount.toLocaleString()}\nDate: ${formatDate(paidDate)}\nBank: ${paidBankName}\nCheque: ${paidChequeNo}`;
+
+                    alert(successMessage);
+                }
+
+            } catch (error) {
+                console.error('Error updating payment status:', error);
+                alert('❌ Error updating payment status: ' + error.message);
+
+                // If in queue processing, ask user what to do
+                if (isQueueProcessing) {
+                    const continueQueue = confirm('Continue processing remaining payments?');
+                    if (continueQueue) {
+                        currentPaymentIndex++;
+                        closePaymentModal();
+                        setTimeout(() => processNextPayment(), 1000);
+                    } else {
+                        cancelPaymentQueue();
+                    }
+                }
+            }
+        }
+
+        // Delete single bill
+        async function deleteBill(id) {
+            const item = ugaraniData.find(item => item.id === id || item._id === id);
+            if (!item) {
+                console.error('❌ Bill not found with id:', id);
+                alert('Bill not found. Please refresh and try again.');
+                return;
+            }
+
+            const confirmMessage = `⚠️ DELETE BILL?\n\nThis action cannot be undone!\n\nParty: ${item.partyName}\nBill: ${item.billNo}\nAmount: ₹${item.amount.toLocaleString()}\nStatus: ${item.status.toUpperCase()}\n\nAre you sure you want to delete this bill?`;
+
+            if (!confirm(confirmMessage)) return;
+
+            // Double confirmation for safety
+            const doubleConfirm = confirm(`🚨 FINAL CONFIRMATION\n\nYou are about to PERMANENTLY DELETE:\n\nBill: ${item.billNo}\nParty: ${item.partyName}\n\nThis will remove the bill and cannot be undone.\n\nClick OK to DELETE or Cancel to abort.`);
+
+            if (!doubleConfirm) return;
+
+            try {
+                console.log(`🗑️ Deleting bill: ${item.billNo}`);
+
+                const billId = item.id || item._id;
+                const response = await fetch(`${API_BASE_URL}/bills/${billId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error(result.message || 'Failed to delete bill');
+                }
+
+                // Remove from local data - check both id and _id
+                const originalIndex = ugaraniData.findIndex(i => i.id === id || i._id === id);
+                if (originalIndex !== -1) {
+                    ugaraniData.splice(originalIndex, 1);
+                }
+
+                // Refresh display
+                applyFilters();
+
+                alert(`✅ Bill deleted successfully!\n\nBill: ${item.billNo}\nParty: ${item.partyName}`);
+
+            } catch (error) {
+                console.error('Error deleting bill:', error);
+                alert('❌ Error deleting bill: ' + error.message);
+            }
+        }
+
+        // Delete multiple selected bills
+        async function deleteSelectedBills() {
+            // 🚫 Prevent multiple simultaneous operations
+            if (isProcessing) {
+                alert('⚠️ Please wait! Another operation is in progress.');
+                return;
+            }
+
+            const checkboxes = document.querySelectorAll('.row-checkbox:checked');
+
+            if (checkboxes.length === 0) {
+                alert('Please select at least one bill to delete.');
+                return;
+            }
+
+            const selectedIds = Array.from(checkboxes).map(cb => cb.dataset.id);  // Use string IDs, not parseInt
+            const selectedItems = ugaraniData.filter(item => selectedIds.includes(item.id));
+
+            const confirmMessage = `⚠️ DELETE ${selectedItems.length} BILLS?\n\nThis action cannot be undone!\n\nBills to delete:\n${selectedItems.map(item => `• ${item.partyName} - ${item.billNo} (${item.status.toUpperCase()})`).join('\n')}\n\nAre you sure you want to delete these bills?`;
+
+            if (!confirm(confirmMessage)) return;
+
+            // Double confirmation for safety
+            const doubleConfirm = confirm(`🚨 FINAL CONFIRMATION\n\nYou are about to PERMANENTLY DELETE ${selectedItems.length} bills.\n\nThis action cannot be undone.\n\nClick OK to DELETE ALL or Cancel to abort.`);
+
+            if (!doubleConfirm) return;
+
+            // 🔄 Start loading state
+            isProcessing = true;
+            const btn = event.target;
+
+            showLoading('🗑️ Deleting Bills...', `Removing ${selectedItems.length} bills`);
+            setButtonLoading(btn, true);
+            blockActionButtons(true);
+
+            try {
+                console.log(`🗑️ Deleting ${selectedItems.length} bills via API`);
+
+                const response = await fetch(`${API_BASE_URL}/bills-delete-batch`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        billIds: selectedIds
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error(result.message || 'Failed to delete bills');
+                }
+
+                // Remove from local data
+                selectedItems.forEach(item => {
+                    const index = ugaraniData.findIndex(i => i.id === item.id);
+                    if (index !== -1) {
+                        ugaraniData.splice(index, 1);
+                    }
+                });
+
+                // Clear checkboxes and refresh display
+                const selectAllCheckbox = document.getElementById('selectAll');
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = false;
+                }
+                document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = false);
+
+                applyFilters();
+
+                // Update loading for success
+                showLoading('✅ Bills Deleted Successfully!', 'Refreshing the list...');
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                alert(`✅ ${result.deletedCount} bills deleted successfully!`);
+
+            } catch (error) {
+                console.error('Error deleting bills:', error);
+                alert('❌ Error deleting bills: ' + error.message);
+            } finally {
+                // 🔄 End loading state
+                hideLoading();
+                setButtonLoading(btn, false);
+                blockActionButtons(false);
+                isProcessing = false;
+            }
+        }
+
+        // Clean up duplicate bills
+        async function cleanupDuplicates() {
+            // 🚫 Prevent multiple simultaneous operations
+            if (isProcessing) {
+                alert('⚠️ Please wait! Another operation is in progress.');
+                return;
+            }
+
+            const confirmMessage = `🧹 CLEAN UP DUPLICATE BILLS?\n\nThis will:\n• Remove duplicate bill numbers\n• Keep only the first occurrence of each bill\n• Remove empty rows\n\nThis action cannot be undone!\n\nContinue with cleanup?`;
+
+            if (!confirm(confirmMessage)) return;
+
+            // Double confirmation for safety
+            const doubleConfirm = confirm(`🚨 FINAL CONFIRMATION\n\nYou are about to clean up duplicate bills.\n\nThis will permanently remove duplicate entries.\n\nClick OK to PROCEED or Cancel to abort.`);
+
+            if (!doubleConfirm) return;
+
+            // 🔄 Start loading state
+            isProcessing = true;
+            const btn = event.target;
+
+            showLoading('🧹 Cleaning Duplicates...', 'Removing duplicate bills');
+            setButtonLoading(btn, true);
+            blockActionButtons(true);
+
+            try {
+                console.log('🧹 Starting duplicate cleanup...');
+
+                const response = await fetch(`${API_BASE_URL}/cleanup-duplicates`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        form: FORM_TYPE
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error(result.message || 'Failed to cleanup duplicates');
+                }
+
+                // Update loading for success
+                showLoading('✅ Cleanup Completed!', 'Refreshing data to show cleaned results');
+
+                // Refresh the data to show updated list
+                await loadUgaraniData();
+
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                alert(`✅ Duplicate cleanup completed!\n\n${result.deletedCount} duplicate entries removed.\n\nThe page has been refreshed to show the cleaned data.`);
+
+            } catch (error) {
+                console.error('Error cleaning up duplicates:', error);
+                alert('❌ Error cleaning up duplicates: ' + error.message);
+            } finally {
+                // 🔄 End loading state
+                hideLoading();
+                setButtonLoading(btn, false);
+                blockActionButtons(false);
+                isProcessing = false;
+            }
+        }
+
+        // Process multiple payments one by one
+        let paymentQueue = [];
+        let currentPaymentIndex = 0;
+        let isProcessingQueue = false;
+
+        async function processPaymentsSequentially(selectedItems) {
+            paymentQueue = [...selectedItems];
+            currentPaymentIndex = 0;
+            isProcessingQueue = true;
+
+            console.log(`🔄 Starting sequential payment processing for ${paymentQueue.length} payments`);
+
+            // Clear all checkboxes
+            const selectAllCheckbox = document.getElementById('selectAll');
+            if (selectAllCheckbox) {
+                selectAllCheckbox.checked = false;
+            }
+            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = false);
+
+            // Start with the first payment
+            processNextPayment();
+        }
+
+        function processNextPayment() {
+            console.log(`🔄 processNextPayment called. Index: ${currentPaymentIndex}, Queue length: ${paymentQueue.length}`);
+
+            if (currentPaymentIndex >= paymentQueue.length) {
+                // All payments processed
+                console.log('✅ All payments in queue have been processed');
+                isProcessingQueue = false;
+                paymentQueue = [];
+                currentPaymentIndex = 0;
+
+                // 🔄 End loading state
+                hideLoading();
+                blockActionButtons(false);
+                isProcessing = false;
+
+                alert(`✅ All payments have been processed!\n\nRefreshing the list...`);
+                applyFilters();
+                return;
+            }
+
+            const currentItem = paymentQueue[currentPaymentIndex];
+            console.log(`💰 Processing payment ${currentPaymentIndex + 1}/${paymentQueue.length}: ${currentItem.partyName} (ID: ${currentItem.id})`);
+
+            // Open payment modal for current item
+            openPaymentModal(currentItem.id, true); // true indicates it's part of a queue
+        }
+
+        function skipCurrentPayment() {
+            if (!isProcessingQueue) return;
+
+            const currentItem = paymentQueue[currentPaymentIndex];
+            console.log(`⏭️ Skipping payment for ${currentItem.partyName}`);
+
+            currentPaymentIndex++;
+            processNextPayment();
+        }
+
+        function cancelPaymentQueue() {
+            if (!isProcessingQueue) return;
+
+            const remaining = paymentQueue.length - currentPaymentIndex;
+            if (confirm(`Cancel processing remaining ${remaining} payments?`)) {
+                isProcessingQueue = false;
+                paymentQueue = [];
+                currentPaymentIndex = 0;
+                closePaymentModal();
+            }
+        }
+
+        // Toggle select all checkboxes (works for both table and mobile cards)
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll');
+            if (!selectAll) {
+                console.error('selectAll checkbox not found');
+                return;
+            }
+
+            const checkboxes = document.querySelectorAll('.row-checkbox');
+            console.log(`🔄 Toggling ${checkboxes.length} checkboxes to ${selectAll.checked}`);
+
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAll.checked;
+            });
+        }
+
+        // Utility functions
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-IN');
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingMessage').style.display = show ? 'block' : 'none';
+            document.getElementById('ugaraniList').style.display = show ? 'none' : 'block';
+        }
+
+        function showError(message) {
+            showLoading(false);
+            alert('❌ ' + message);
+        }
+
+        function refreshData() {
+            loadUgaraniData();
+        }
+
+
+
+
+
+
+
+    
+        function logoutOffice() {
+            if (confirm('?? Are you sure you want to logout?')) {
+                localStorage.removeItem('officeAuth');
+                window.location.href = '/index.html';
+            }
+        }
+    </script>
+</body>
+</html>
+
+

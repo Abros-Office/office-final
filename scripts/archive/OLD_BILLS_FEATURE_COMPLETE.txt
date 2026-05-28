@@ -1,0 +1,547 @@
+=================================================================
+📥 DOWNLOAD OLD BILLS FEATURE - COMPLETE IMPLEMENTATION
+=================================================================
+
+This feature adds a new tab "Download Old Bills" where users can:
+1. See all saved bills/challans from Google Sheets
+2. Search by Bill No, Challan No, or Party Name
+3. Download PDFs directly from Google Drive with one click
+
+=================================================================
+STEP 1: ADD CSS STYLES (Add before </style> tag around line 998)
+=================================================================
+
+/* Old Bills Tab Styles */
+.bill-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+.bill-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+}
+
+.bill-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.bill-card-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.bill-card-date {
+    font-size: 14px;
+    color: #7f8c8d;
+}
+
+.bill-card-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.bill-info-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.bill-info-label {
+    font-size: 12px;
+    color: #95a5a6;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.bill-info-value {
+    font-size: 14px;
+    color: #34495e;
+    font-weight: 500;
+}
+
+.bill-card-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-download {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-download-bill {
+    background: #28a745;
+    color: white;
+}
+
+.btn-download-bill:hover {
+    background: #218838;
+    transform: scale(1.05);
+}
+
+.btn-download-challan {
+    background: #007bff;
+    color: white;
+}
+
+.btn-download-challan:hover {
+    background: #0056b3;
+    transform: scale(1.05);
+}
+
+.btn-download-both {
+    background: #6f42c1;
+    color: white;
+}
+
+.btn-download-both:hover {
+    background: #5a32a3;
+    transform: scale(1.05);
+}
+
+=================================================================
+STEP 2: ADD JAVASCRIPT FUNCTIONS (Add before </script> tag)
+=================================================================
+
+// ==========================================
+// 📥 OLD BILLS MANAGEMENT
+// ==========================================
+
+let allOldBills = []; // Store all bills from Google Sheets
+let filteredBills = []; // Store filtered bills for search
+
+// Show Old Bills Tab
+function showOldBillsTab() {
+    console.log('📥 Showing old bills tab');
+    
+    // Hide all sections
+    document.getElementById('bill-form').style.display = 'none';
+    document.getElementById('meter-form').style.display = 'none';
+    document.getElementById('old-bills-tab').style.display = 'block';
+    document.getElementById('summary').style.display = 'none';
+    
+    // Update nav buttons
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('old-bills-btn').classList.add('active');
+    
+    // Load bills if not already loaded
+    if (allOldBills.length === 0) {
+        loadOldBills();
+    }
+}
+
+// Load Old Bills from Google Sheets
+async function loadOldBills() {
+    try {
+        console.log('📥 Loading old bills from Google Sheets...');
+        
+        // Show loading
+        document.getElementById('oldBillsLoading').style.display = 'block';
+        document.getElementById('oldBillsList').style.display = 'none';
+        document.getElementById('oldBillsEmpty').style.display = 'none';
+        
+        // Create JSONP request
+        const callbackName = 'loadOldBillsCallback_' + Date.now();
+        
+        window[callbackName] = function(response) {
+            console.log('📡 Received old bills response:', response);
+            
+            try {
+                if (response && response.success && response.bills) {
+                    allOldBills = response.bills;
+                    filteredBills = [...allOldBills];
+                    
+                    console.log('✅ Loaded ' + allOldBills.length + ' bills');
+                    
+                    // Display bills
+                    displayOldBills(filteredBills);
+                    
+                } else {
+                    console.error('❌ Failed to load bills:', response);
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('❌ Error processing bills:', error);
+                showEmptyState();
+            }
+            
+            // Hide loading
+            document.getElementById('oldBillsLoading').style.display = 'none';
+            
+            // Cleanup
+            delete window[callbackName];
+            if (script.parentNode) {
+                script.parentNode.removeChild(script);
+            }
+        };
+        
+        // Create script tag
+        const script = document.createElement('script');
+        script.src = GOOGLE_SCRIPT_URL + 
+            '?callback=' + callbackName + 
+            '&action=get_old_bills' +
+            '&timestamp=' + Date.now();
+        
+        script.onerror = function() {
+            console.error('❌ Failed to load old bills');
+            document.getElementById('oldBillsLoading').style.display = 'none';
+            showEmptyState();
+            delete window[callbackName];
+        };
+        
+        document.head.appendChild(script);
+        
+        // Timeout after 15 seconds
+        setTimeout(() => {
+            if (window[callbackName]) {
+                console.log('⏰ Load bills request timed out');
+                document.getElementById('oldBillsLoading').style.display = 'none';
+                showEmptyState();
+                delete window[callbackName];
+                if (script.parentNode) {
+                    script.parentNode.removeChild(script);
+                }
+            }
+        }, 15000);
+        
+    } catch (error) {
+        console.error('❌ Error loading old bills:', error);
+        document.getElementById('oldBillsLoading').style.display = 'none';
+        showEmptyState();
+    }
+}
+
+// Display Old Bills in UI
+function displayOldBills(bills) {
+    const container = document.getElementById('oldBillsList');
+    
+    if (!bills || bills.length === 0) {
+        showEmptyState();
+        return;
+    }
+    
+    // Show list, hide empty state
+    document.getElementById('oldBillsList').style.display = 'block';
+    document.getElementById('oldBillsEmpty').style.display = 'none';
+    
+    // Generate HTML for bills
+    let html = '';
+    
+    bills.forEach(bill => {
+        html += `
+            <div class="bill-card">
+                <div class="bill-card-header">
+                    <div class="bill-card-title">
+                        Bill #${bill.billNo} / Challan #${bill.challanNo}
+                    </div>
+                    <div class="bill-card-date">${bill.date || 'N/A'}</div>
+                </div>
+                
+                <div class="bill-card-body">
+                    <div class="bill-info-item">
+                        <div class="bill-info-label">Party Name</div>
+                        <div class="bill-info-value">${bill.partyName || 'N/A'}</div>
+                    </div>
+                    <div class="bill-info-item">
+                        <div class="bill-info-label">Lot No</div>
+                        <div class="bill-info-value">${bill.lotNo || 'N/A'}</div>
+                    </div>
+                    <div class="bill-info-item">
+                        <div class="bill-info-label">Quality</div>
+                        <div class="bill-info-value">${bill.quality || 'N/A'}</div>
+                    </div>
+                    <div class="bill-info-item">
+                        <div class="bill-info-label">Rate</div>
+                        <div class="bill-info-value">₹${bill.rate || '0'}</div>
+                    </div>
+                </div>
+                
+                <div class="bill-card-actions">
+                    ${bill.billPdfUrl ? `
+                        <button class="btn-download btn-download-bill" onclick="downloadPdfDirect('${bill.billPdfUrl}', 'Bill_${bill.billNo}_Challan_${bill.challanNo}.pdf')">
+                            🧾 Download Bill
+                        </button>
+                    ` : '<button class="btn-download" disabled style="opacity: 0.5">No Bill PDF</button>'}
+                    
+                    ${bill.challanPdfUrl ? `
+                        <button class="btn-download btn-download-challan" onclick="downloadPdfDirect('${bill.challanPdfUrl}', 'Challan_${bill.challanNo}_Bill_${bill.billNo}.pdf')">
+                            📋 Download Challan
+                        </button>
+                    ` : '<button class="btn-download" disabled style="opacity: 0.5">No Challan PDF</button>'}
+                    
+                    ${bill.billPdfUrl && bill.challanPdfUrl ? `
+                        <button class="btn-download btn-download-both" onclick="downloadBothPdfs('${bill.billPdfUrl}', '${bill.challanPdfUrl}', 'Bill_${bill.billNo}', 'Challan_${bill.challanNo}')">
+                            📄 Download Both
+                        </button>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+// Filter Old Bills based on search
+function filterOldBills() {
+    const searchTerm = document.getElementById('searchBill').value.toLowerCase().trim();
+    
+    if (!searchTerm) {
+        filteredBills = [...allOldBills];
+    } else {
+        filteredBills = allOldBills.filter(bill => {
+            return (
+                (bill.billNo && bill.billNo.toString().toLowerCase().includes(searchTerm)) ||
+                (bill.challanNo && bill.challanNo.toString().toLowerCase().includes(searchTerm)) ||
+                (bill.partyName && bill.partyName.toLowerCase().includes(searchTerm)) ||
+                (bill.lotNo && bill.lotNo.toLowerCase().includes(searchTerm))
+            );
+        });
+    }
+    
+    displayOldBills(filteredBills);
+}
+
+// Show empty state
+function showEmptyState() {
+    document.getElementById('oldBillsList').style.display = 'none';
+    document.getElementById('oldBillsEmpty').style.display = 'block';
+    document.getElementById('oldBillsLoading').style.display = 'none';
+}
+
+// Download PDF directly
+function downloadPdfDirect(pdfUrl, filename) {
+    try {
+        console.log('📥 Downloading PDF:', filename);
+        console.log('URL:', pdfUrl);
+        
+        if (!pdfUrl || pdfUrl === '') {
+            alert('❌ PDF URL not found. Please regenerate the PDF.');
+            return;
+        }
+        
+        // Open in new tab for download
+        window.open(pdfUrl, '_blank');
+        
+        // Success message
+        setTimeout(() => {
+            alert('✅ PDF opened in new tab! Click download if it doesn\'t start automatically.');
+        }, 500);
+        
+    } catch (error) {
+        console.error('❌ Error downloading PDF:', error);
+        alert('❌ Error downloading PDF: ' + error.message);
+    }
+}
+
+// Download both PDFs
+function downloadBothPdfs(billUrl, challanUrl, billName, challanName) {
+    try {
+        console.log('📥 Downloading both PDFs');
+        
+        // Download bill
+        if (billUrl) {
+            window.open(billUrl, '_blank');
+        }
+        
+        // Download challan after delay
+        setTimeout(() => {
+            if (challanUrl) {
+                window.open(challanUrl, '_blank');
+            }
+        }, 1000);
+        
+        // Success message
+        setTimeout(() => {
+            alert('✅ Both PDFs opened in new tabs!');
+        }, 1500);
+        
+    } catch (error) {
+        console.error('❌ Error downloading PDFs:', error);
+        alert('❌ Error downloading PDFs: ' + error.message);
+    }
+}
+
+=================================================================
+STEP 3: ADD GOOGLE APPS SCRIPT FUNCTION
+=================================================================
+
+Add this function to your Google_Apps_Script.gs file:
+
+/**
+ * Get all old bills with PDF URLs from Textile_Data sheet
+ */
+function getOldBills() {
+  try {
+    Logger.log('📥 Getting old bills from sheet...');
+    
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName(MAIN_SHEET_NAME);
+    
+    if (!sheet) {
+      Logger.log('❌ Sheet not found: ' + MAIN_SHEET_NAME);
+      return ContentService.createTextOutput(JSON.stringify({
+        success: false,
+        message: 'Sheet not found'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    
+    const data = sheet.getDataRange().getValues();
+    const bills = [];
+    
+    // Skip header row, get all data rows
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      
+      // Skip if no bill number
+      if (!row[1]) continue;
+      
+      bills.push({
+        date: row[0] || '',
+        billNo: row[1] || '',
+        challanNo: row[2] || '',
+        lotNo: row[3] || '',
+        rate: row[4] || '',
+        paymentDay: row[5] || '',
+        quality: row[6] || '',
+        partyName: row[7] || '',
+        partyAddress: row[8] || '',
+        gstNo: row[9] || '',
+        broker: row[10] || '',
+        billPdfUrl: row[83] || '',      // Column 84
+        challanPdfUrl: row[84] || ''    // Column 85
+      });
+    }
+    
+    // Sort by bill number (descending - newest first)
+    bills.sort((a, b) => {
+      const billA = parseInt(a.billNo) || 0;
+      const billB = parseInt(b.billNo) || 0;
+      return billB - billA;
+    });
+    
+    Logger.log('✅ Found ' + bills.length + ' bills');
+    
+    return ContentService.createTextOutput(JSON.stringify({
+      success: true,
+      bills: bills,
+      count: bills.length
+    })).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch (error) {
+    Logger.log('❌ Error getting old bills: ' + error.toString());
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      message: error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+=================================================================
+STEP 4: UPDATE doGet() FUNCTION
+=================================================================
+
+In your Google_Apps_Script.gs, update the doGet() function to handle 'get_old_bills':
+
+function doGet(e) {
+  try {
+    const params = e.parameter || {};
+    const action = params.action;
+    
+    Logger.log('📥 Received GET request');
+    Logger.log('Action: ' + action);
+    
+    // Handle different actions
+    if (action === 'get_last_numbers') {
+      Logger.log('🔢 Getting last Bill and Challan numbers');
+      return getLastNumbers();
+    }
+    
+    if (action === 'get_old_bills') {
+      Logger.log('📥 Getting old bills');
+      return getOldBills();
+    }
+    
+    if (action === 'get_saved_pdfs') {
+      Logger.log('📄 Getting saved PDF URLs');
+      return getSavedPdfUrls(params.billNo, params.challanNo);
+    }
+    
+    // Default response
+    return ContentService.createTextOutput(JSON.stringify({ 
+      success: true,
+      message: 'Google Apps Script is running',
+      timestamp: new Date().toISOString()
+    })).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch (error) {
+    Logger.log('❌ Error in doGet: ' + error.toString());
+    return ContentService.createTextOutput(JSON.stringify({ 
+      success: false, 
+      error: error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+=================================================================
+TESTING INSTRUCTIONS
+=================================================================
+
+1. Update Google Apps Script:
+   - Add getOldBills() function
+   - Update doGet() to handle 'get_old_bills' action
+   - Save and deploy new version
+
+2. Update HTML file:
+   - Add CSS styles before </style>
+   - Add JavaScript functions before </script>
+   - The nav button and tab HTML are already added!
+
+3. Test:
+   - Open your HTML file
+   - Click "📥 Download Old Bills" tab
+   - Should see loading spinner, then list of all bills
+   - Try searching by bill number or party name
+   - Click download buttons - PDFs should open in new tabs
+
+=================================================================
+FEATURES
+=================================================================
+
+✅ Shows all saved bills from Google Sheets
+✅ Displays bill info: Bill No, Challan No, Party, Lot, Quality, Rate
+✅ Search by Bill No, Challan No, or Party Name
+✅ Download Bill PDF button
+✅ Download Challan PDF button  
+✅ Download Both PDFs button
+✅ Opens PDFs in new tab for direct download
+✅ Beautiful card UI with hover effects
+✅ Responsive design
+✅ Shows "No PDF" if URL not available
+✅ Sorted by newest first
+✅ Refresh button to reload from Google Sheets
+
+=================================================================

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office Management System - Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #1d4ed8 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(37, 99, 235, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .login-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            animation: slideIn 0.6s ease-out;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.3);
+        }
+
+        .logo svg {
+            width: 48px;
+            height: 48px;
+            fill: white;
+        }
+
+        .login-header h1 {
+            color: #111827;
+            margin-bottom: 0.5rem;
+            font-size: 1.875rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .login-header p {
+            color: #6b7280;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #374151;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 0.75rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 1rem;
+        }
+
+        .btn-login:hover {
+            background: #1d4ed8;
+        }
+
+        .system-links {
+            display: none;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .system-card {
+            background: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            text-decoration: none;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .system-card:hover {
+            border-color: #2563eb;
+            background: #f0f7ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .system-card span {
+            color: #111827;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .system-card .icon {
+            font-size: 1.5rem;
+        }
+
+        #message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            display: none;
+        }
+
+        .error { background: #fef2f2; color: #991b1b; border: 1px solid #fee2e2; }
+        .success { background: #f0fdf4; color: #166534; border: 1px solid #dcfce7; }
+        .info { background: #eff6ff; color: #1e40af; border: 1px solid #dbeafe; }
+
+        .logout-section {
+            display: none;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: #4b5563;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-logout {
+            padding: 0.5rem 1rem;
+            background: #f3f4f6;
+            color: #374151;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: #e5e7eb;
+            color: #111827;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z" />
+            </svg>
+        </div>
+
+        <div class="login-header">
+            <h1>Office Secure Login</h1>
+            <p id="headerSubtext">Enter your credentials to access the system</p>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginSection">
+            <div class="form-group" style="display:none;">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" value="abros.office@gmail.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="••••••••" required onkeyup="if(event.key === 'Enter') handleLogin()">
+            </div>
+            <button class="btn-login" onclick="handleLogin()">Sign In</button>
+        </div>
+
+        <!-- System Links (Visible after login) -->
+        <div id="systemLinks" class="system-links">
+            <a href="/meter-entry/new-mahesh.html" class="system-card">
+                <span class="icon">🏢</span>
+                <span>New Mahesh</span>
+            </a>
+            <a href="/meter-entry/nilesh.html" class="system-card">
+                <span class="icon">🏭</span>
+                <span>Nilesh</span>
+            </a>
+            <a href="/meter-entry/raima.html" class="system-card">
+                <span class="icon">🧵</span>
+                <span>Raima Fab</span>
+            </a>
+        </div>
+
+        <div id="message"></div>
+
+        <!-- Logout Section -->
+        <div id="logoutSection" class="logout-section">
+            <div class="user-info">
+                <span class="icon">👤</span>
+                <span id="userEmail">Office Admin</span>
+            </div>
+            <button class="btn-logout" onclick="signOut()">Sign Out</button>
+        </div>
+    </div>
+
+    <script>
+        const AUTHORIZED_EMAIL = 'abros.office@gmail.com';
+        const AUTHORIZED_PASS = 'abros@99131'; // Default password
+        const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+
+        function handleLogin() {
+            const password = document.getElementById('password').value;
+
+            if (password === AUTHORIZED_PASS) {
+                // Store authentication data
+                const authData = {
+                    authenticated: true,
+                    timestamp: new Date().getTime(),
+                    user: AUTHORIZED_EMAIL,
+                    name: 'Admin'
+                };
+                localStorage.setItem('officeAuth', JSON.stringify(authData));
+                
+                showSuccessMessage('Login successful! Welcome back.');
+                showAuthenticatedUI(authData);
+            } else {
+                showErrorMessage('Invalid password. Please try again.');
+            }
+        }
+
+        function showAuthenticatedUI(authData) {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('systemLinks').style.display = 'grid';
+            document.getElementById('logoutSection').style.display = 'block';
+            document.getElementById('headerSubtext').textContent = 'Choose a Form:';
+        }
+
+        function checkExistingAuth() {
+            const authDataStr = localStorage.getItem('officeAuth');
+            if (!authDataStr) return false;
+
+            const authData = JSON.parse(authDataStr);
+            const now = new Date().getTime();
+
+            if (authData.authenticated && (now - authData.timestamp) < SESSION_DURATION) {
+                showAuthenticatedUI(authData);
+                return true;
+            }
+
+            localStorage.removeItem('officeAuth');
+            return false;
+        }
+
+        function signOut() {
+            if (confirm('Are you sure you want to sign out?')) {
+                localStorage.removeItem('officeAuth');
+                window.location.reload();
+            }
+        }
+
+        function showSuccessMessage(message) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = 'success';
+            messageDiv.textContent = message;
+            messageDiv.style.display = 'block';
+        }
+
+        function showErrorMessage(message) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = 'error';
+            messageDiv.textContent = message;
+            messageDiv.style.display = 'block';
+        }
+
+        document.addEventListener('DOMContentLoaded', checkExistingAuth);
+    </script>
+</body>
+
+</html>

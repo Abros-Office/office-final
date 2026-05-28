@@ -1,0 +1,106 @@
+===============================================
+SIMPLE FIX FOR BILL/CHALLAN NUMBER ISSUE
+===============================================
+
+PROBLEM:
+- Different browsers/accounts show different bill numbers
+- Numbers flickering (1 -> 2 -> actual number)
+- localStorage causing confusion
+
+SOLUTION:
+- Google_Apps_Script.gs is already PERFECT ✅
+- Just need small fix in HTML file
+
+===============================================
+HOW TO FIX HTML FILE (2 minutes):
+===============================================
+
+Open: New Mahesh Enterprise.html in any text editor
+
+FIND this function (around line 1459):
+--------------------------------------------
+async function fetchLastNumbers() {
+    try {
+        console.log('📊 Fetching last bill and challan numbers from Google Sheets...');
+        
+        showLoading('📊 Loading Numbers...', 'Fetching latest bill and challan numbers from Textile Data sheet');
+
+        // Always fetch from Google Sheets directly
+        await fetchLastNumbersDirectPOST();
+
+        console.log('✅ Successfully loaded from Google Sheets:', { 
+            nextBill: lastBillNumber, 
+            nextChallan: lastChallanNumber 
+        });
+        
+        // Update form fields immediately with fresh data
+        updateFormFieldsWithNumbers();
+
+    } catch (error) {
+        console.error('❌ Error fetching from Google Sheets:', error);
+        alert('⚠️ Could not connect to Google Sheets. Please check your internet connection and try again.');
+        
+        // Don't set default values - leave fields empty so user knows there's an issue
+        lastBillNumber = 0;
+        lastChallanNumber = 0;
+
+    } finally {
+        hideLoading();
+    }
+}
+
+
+REPLACE WITH THIS (simpler version):
+--------------------------------------------
+async function fetchLastNumbers() {
+    try {
+        console.log('📊 Fetching from Google Sheets...');
+        showLoading('📊 Loading Numbers...');
+        
+        await fetchLastNumbersDirectPOST();
+        
+        console.log('✅ Got numbers:', lastBillNumber, lastChallanNumber);
+        updateFormFieldsWithNumbers();
+        
+    } catch (error) {
+        console.error('❌ Error:', error);
+        // Default to 1 if Google Sheets fails
+        lastBillNumber = 1;
+        lastChallanNumber = 1;
+        updateFormFieldsWithNumbers();
+    } finally {
+        hideLoading();
+    }
+}
+
+
+===============================================
+THAT'S IT! JUST THIS ONE FUNCTION!
+===============================================
+
+Now your system will:
+✅ Always fetch fresh from Google Sheets
+✅ Show same numbers for all users
+✅ No flickering
+✅ No localStorage confusion
+
+===============================================
+TO USE:
+===============================================
+
+1. Copy Google_Apps_Script.gs to Apps Script ✅
+2. Fix the one function above in HTML
+3. Deploy Apps Script
+4. Test - should work perfectly!
+
+===============================================
+TEST STEPS:
+===============================================
+
+1. Clear browser cache (Ctrl+Shift+Delete)
+2. Open HTML file
+3. Should show correct next bill/challan number
+4. Open in different browser - same numbers ✅
+5. Save a bill - number increments ✅
+
+===============================================

@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Raima Fab - Bill Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-hover: #6d28d9;
+            --secondary: #8b5cf6;
+            --background: #faf5ff;
+            --text: #1e1b4b;
+            --text-secondary: #6b7280;
+            --success: #10b981;
+            --error: #dc2626;
+            --border: #ddd6fe;
+            --card-bg: #ffffff;
+            --shadow: rgba(124, 58, 237, 0.1);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #4c1d95 100%);
+            padding: 1.5rem;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        header h1 {
+            font-size: 1.75em;
+            margin-bottom: 0.3rem;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        nav button {
+            padding: 10px 20px;
+            border: 2px solid var(--border);
+            background: var(--card-bg);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 500;
+            color: var(--text);
+            transition: all 0.2s;
+        }
+
+        nav button:hover,
+        nav button.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px var(--shadow), 0 0 0 1px rgba(124, 58, 237, 0.05);
+        }
+
+        .card h2 {
+            font-size: 1.15em;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #fefefe;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        /* Meter Entry Section */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .meter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 8px;
+            margin-top: 0.75rem;
+        }
+
+        .meter-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f9f5ff;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .meter-item label {
+            font-size: 0.8em;
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            min-width: 28px;
+        }
+
+        .meter-item input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9em;
+            text-align: center;
+        }
+
+        .meter-item input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.15);
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: linear-gradient(135deg, #f3e8ff, #ede9fe);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-item .stat-value {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-item .stat-label {
+            font-size: 0.75em;
+            color: var(--text-secondary);
+        }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #6d28d9);
+            color: white;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.45);
+        }
+
+        .btn-secondary {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .btn-secondary:hover {
+            background: #c7d2fe;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-danger:hover {
+            background: #fecaca;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Pieces count selector */
+        .pieces-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .pieces-selector label {
+            font-weight: 600;
+        }
+
+        .pieces-selector select {
+            padding: 8px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95em;
+        }
+
+        /* Preview section */
+        .preview-card {
+            background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+            border: 2px solid #a7f3d0;
+        }
+
+        .preview-card h2 {
+            color: #059669;
+        }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.75rem;
+        }
+
+        .preview-table td {
+            padding: 6px 10px;
+            border-bottom: 1px solid #d1fae5;
+            font-size: 0.9em;
+        }
+
+        .preview-table td:first-child {
+            font-weight: 600;
+            color: var(--text-secondary);
+            width: 45%;
+        }
+
+        .preview-table td:last-child {
+            font-weight: 500;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .meter-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .btn-row {
+                flex-direction: column;
+            }
+
+            .btn {
+                min-width: unset;
+            }
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-box {
+            background: white;
+            padding: 2rem 3rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .loading-box .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e0e7ff;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Print styles */
+        @media print {
+
+            header,
+            nav,
+            .btn-row,
+            .no-print {
+                display: none !important;
+            }
+
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>📋 Raima Fab - Bill Generator</h1>
+        <p>Generate professional bills directly — No Google Sheets needed</p>
+    </header>
+
+    <div class="container">
+        <nav>
+            <button class="active" onclick="showSection('billDetails')">📝 Bill Details</button>
+            <button onclick="showSection('meterEntry')">📏 Meter Entry</button>
+            <button onclick="showSection('preview')">👁️ Preview</button>
+        </nav>
+
+        <!-- ========== BILL DETAILS SECTION ========== -->
+        <div id="billDetails" class="section active">
+            <div class="card">
+                <h2>📄 Invoice Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Challan Date</label>
+                        <input type="date" id="challanDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Bill No</label>
+                        <input type="text" id="billNo" placeholder="Enter Bill Number" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Challan No</label>
+                        <input type="text" id="challanNo" placeholder="Enter Challan Number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Lot No</label>
+                        <input type="text" id="lotNo" placeholder="e.g. 1,2,3,4">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Rate (₹)</label>
+                        <input type="number" id="rate" step="0.01" placeholder="Rate per meter" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Days</label>
+                        <input type="number" id="paymentDay" placeholder="e.g. 30" value="2">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Quality</label>
+                        <input type="text" id="quality" placeholder="Quality name">
+                    </div>
+                    <div class="form-group">
+                        <label>HSN Code</label>
+                        <input type="text" id="hsnCode" placeholder="HSN Code (optional)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🏢 Party Details</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Party Name</label>
+                        <input type="text" id="partyName" placeholder="Enter party name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>GST No</label>
+                        <input type="text" id="gstNo" placeholder="Party GST Number">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Party Address</label>
+                        <textarea id="partyAddress" placeholder="Enter complete party address" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Broker</label>
+                        <input type="text" id="broker" placeholder="Broker name">
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="showSection('meterEntry')">📏 Next: Enter Meter Readings
+                    →</button>
+            </div>
+        </div>
+
+        <!-- ========== METER ENTRY SECTION ========== -->
+        <div id="meterEntry" class="section">
+            <div class="card">
+                <h2>📏 Meter Readings</h2>
+
+                <div class="pieces-selector">
+                    <label>Number of Pieces:</label>
+                    <select id="piecesCount" onchange="generateMeterInputs()">
+                        <option value="6">6 Pieces</option>
+                        <option value="12">12 Pieces</option>
+                        <option value="24">24 Pieces</option>
+                        <option value="36">36 Pieces</option>
+                        <option value="48">48 Pieces</option>
+                        <option value="60">60 Pieces</option>
+                        <option value="72" selected>72 Pieces</option>
+                    </select>
+                    <button class="btn btn-danger" onclick="clearAllMeters()"
+                        style="padding:8px 16px; flex:0; min-width:auto;">🗑️ Clear</button>
+                </div>
+
+                <div class="stats-bar" id="meterStats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="filledCount">0</div>
+                        <div class="stat-label">Pieces Filled</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalMetersDisplay">0.00</div>
+                        <div class="stat-label">Total Meters</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="avgMeter">0.00</div>
+                        <div class="stat-label">Average</div>
+                    </div>
+                </div>
+
+                <div class="meter-grid" id="meterGrid">
+                    <!-- Dynamically generated -->
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-secondary" onclick="showSection('billDetails')">← Back to Details</button>
+                <button class="btn btn-primary" onclick="showSection('preview')">👁️ Preview Bill →</button>
+            </div>
+        </div>
+
+        <!-- ========== PREVIEW SECTION ========== -->
+        <div id="preview" class="section">
+            <div class="card preview-card">
+                <h2>✅ Bill Preview</h2>
+                <table class="preview-table" id="previewTable">
+                    <!-- Filled dynamically -->
+                </table>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-secondary" onclick="showSection('meterEntry')">← Back to Meters</button>
+                <button class="btn btn-primary" onclick="generateBill()">📄 Generate Raima Bill</button>
+                <button class="btn btn-success" onclick="generateAndPrint()">🖨️ Generate & Print</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-box">
+            <div class="spinner"></div>
+            <p id="loadingText">Generating bill...</p>
+        </div>
+    </div>
+
+    <script>
+        // ============ NAVIGATION ============
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+
+            document.querySelectorAll('nav button').forEach((btn, idx) => {
+                btn.classList.remove('active');
+            });
+            const sectionMap = { billDetails: 0, meterEntry: 1, preview: 2 };
+            document.querySelectorAll('nav button')[sectionMap[sectionId]].classList.add('active');
+
+            if (sectionId === 'preview') updatePreview();
+        }
+
+        // ============ METER INPUTS ============
+        function generateMeterInputs() {
+            const count = parseInt(document.getElementById('piecesCount').value);
+            const grid = document.getElementById('meterGrid');
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= count; i++) {
+                const item = document.createElement('div');
+                item.className = 'meter-item';
+                item.innerHTML = `
+                    <label>${i}</label>
+                    <input type="number" id="m${i}" step="0.01" placeholder="0.00"
+                        inputmode="decimal" oninput="updateMeterStats()"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();focusNext(${i});}">
+                `;
+                grid.appendChild(item);
+            }
+        }
+
+        function focusNext(current) {
+            const count = parseInt(document.getElementById('piecesCount').value);
+            const next = current + 1;
+            if (next <= count) {
+                const nextInput = document.getElementById('m' + next);
+                if (nextInput) {
+                    nextInput.focus();
+                    nextInput.select();
+                }
+            }
+        }
+
+        function updateMeterStats() {
+            const count = parseInt(document.getElementById('piecesCount').value);
+            let filled = 0, total = 0;
+            for (let i = 1; i <= count; i++) {
+                const inp = document.getElementById('m' + i);
+                if (inp && inp.value && parseFloat(inp.value) > 0) {
+                    filled++;
+                    total += parseFloat(inp.value);
+                }
+            }
+            document.getElementById('filledCount').textContent = filled;
+            document.getElementById('totalMetersDisplay').textContent = total.toFixed(2);
+            document.getElementById('avgMeter').textContent = filled > 0 ? (total / filled).toFixed(2) : '0.00';
+        }
+
+        function clearAllMeters() {
+            const count = parseInt(document.getElementById('piecesCount').value);
+            for (let i = 1; i <= count; i++) {
+                const inp = document.getElementById('m' + i);
+                if (inp) inp.value = '';
+            }
+            updateMeterStats();
+        }
+
+        // ============ PREVIEW ============
+        function getFormData() {
+            const count = parseInt(document.getElementById('piecesCount').value);
+            let totalMeters = 0, totalPieces = 0;
+            for (let i = 1; i <= count; i++) {
+                const inp = document.getElementById('m' + i);
+                if (inp && inp.value && parseFloat(inp.value) > 0) {
+                    totalMeters += parseFloat(inp.value);
+                    totalPieces++;
+                }
+            }
+
+            let dateStr = document.getElementById('challanDate').value || '';
+            if (dateStr && dateStr.includes('-')) {
+                const parts = dateStr.split('-');
+                if (parts.length === 3) dateStr = `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+
+            return {
+                invoiceDate: dateStr,
+                billNo: document.getElementById('billNo').value,
+                challanNo: document.getElementById('challanNo').value,
+                lotNo: document.getElementById('lotNo').value,
+                rate: document.getElementById('rate').value,
+                paymentDay: document.getElementById('paymentDay').value,
+                quality: document.getElementById('quality').value,
+                hsnCode: document.getElementById('hsnCode').value,
+                partyName: document.getElementById('partyName').value,
+                partyAddress: document.getElementById('partyAddress').value,
+                gstNo: document.getElementById('gstNo').value,
+                broker: document.getElementById('broker').value,
+                totalPieces: totalPieces,
+                totalMeters: totalMeters.toFixed(2)
+            };
+        }
+
+        function updatePreview() {
+            const d = getFormData();
+            const rate = parseFloat(d.rate) || 0;
+            const meters = parseFloat(d.totalMeters) || 0;
+            const amount = rate * meters;
+
+            const isInterState = d.gstNo && !d.gstNo.startsWith('24');
+            let sgst = 0, cgst = 0, igst = 0;
+            if (isInterState) { igst = amount * 0.05; }
+            else if (d.gstNo) { sgst = amount * 0.025; cgst = amount * 0.025; }
+
+            const total = amount + sgst + cgst + igst;
+            const rounded = Math.round(total);
+
+            document.getElementById('previewTable').innerHTML = `
+                <tr><td>📅 Invoice Date</td><td>${d.invoiceDate || '—'}</td></tr>
+                <tr><td>📝 Bill No</td><td>${d.billNo || '—'}</td></tr>
+                <tr><td>📝 Challan No</td><td>${d.challanNo || '—'}</td></tr>
+                <tr><td>🏢 Party Name</td><td>${d.partyName || '—'}</td></tr>
+                <tr><td>📍 Address</td><td>${d.partyAddress || '—'}</td></tr>
+                <tr><td>🔢 GST No</td><td>${d.gstNo || '—'}</td></tr>
+                <tr><td>👤 Broker</td><td>${d.broker || '—'}</td></tr>
+                <tr><td>📦 Lot No</td><td>${d.lotNo || '—'}</td></tr>
+                <tr><td>🎨 Quality</td><td>${d.quality || '—'}</td></tr>
+                <tr><td>📏 Total Pieces</td><td><strong>${d.totalPieces}</strong></td></tr>
+                <tr><td>📐 Total Meters</td><td><strong>${d.totalMeters}</strong></td></tr>
+                <tr><td>💰 Rate</td><td>₹${rate.toFixed(2)}</td></tr>
+                <tr><td>💵 Amount</td><td>₹${amount.toFixed(2)}</td></tr>
+                <tr><td>📊 SGST (2.5%)</td><td>₹${sgst.toFixed(2)}</td></tr>
+                <tr><td>📊 CGST (2.5%)</td><td>₹${cgst.toFixed(2)}</td></tr>
+                <tr><td>📊 IGST (5%)</td><td>₹${igst.toFixed(2)}</td></tr>
+                <tr style="background:#d1fae5;font-weight:700;font-size:1.1em;">
+                    <td>🏷️ Grand Total</td><td>₹${rounded}</td>
+                </tr>
+            `;
+        }
+
+        // ============ GENERATE BILL ============
+        function generateBill(autoPrint = false) {
+            const d = getFormData();
+
+            // Validate required fields
+            if (!d.billNo) { alert('❌ Please enter Bill No'); showSection('billDetails'); return; }
+            if (!d.partyName) { alert('❌ Please enter Party Name'); showSection('billDetails'); return; }
+
+            const params = new URLSearchParams({
+                invoiceDate: d.invoiceDate,
+                partyName: d.partyName,
+                partyAddress: d.partyAddress,
+                partyGst: d.gstNo,
+                brokerName: d.broker,
+                invoiceNo: d.billNo,
+                challanNo: d.challanNo,
+                lotNo: d.lotNo,
+                qualityName: d.quality,
+                hsnCode: d.hsnCode,
+                totalPieces: d.totalPieces.toString(),
+                totalMeters: d.totalMeters,
+                rateText: d.rate || '0',
+                paymentDay: d.paymentDay || '',
+                autoprint: autoPrint ? 'true' : 'false'
+            });
+
+            window.open('Raima Bill.html?' + params.toString(), '_blank', 'width=1000,height=800');
+        }
+
+        function generateAndPrint() {
+            generateBill(true);
+        }
+
+        // ============ INIT ============
+        document.addEventListener('DOMContentLoaded', function () {
+            // Set today's date
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            document.getElementById('challanDate').value = `${yyyy}-${mm}-${dd}`;
+
+            // Generate meter inputs
+            generateMeterInputs();
+        });
+    </script>
+</body>
+
+</html>
